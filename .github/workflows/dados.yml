@@ -5,8 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # enquanto a CAIXA recusar o servidor do GitHub: um teste por dia (9h17 em Brasília)
-    - cron: '17 12 * * *'
+    # depois dos sorteios das 21h (seg a sex): a cada 20 minutos, das 21h30 à meia-noite em Brasília
+    - cron: '*/20 0-2 * * 2-6'
+    # depois dos sorteios de domingo às 11h: a cada 20 minutos, das 11h30 às 14h em Brasília
+    - cron: '*/20 14-16 * * 0'
+    # no resto do tempo: a cada 3 horas
+    - cron: '17 */3 * * *'
 
 permissions:
   contents: write
@@ -36,10 +40,8 @@ jobs:
             git -C publicar checkout --orphan gh-pages
             git -C publicar rm -rfq .
           fi
-      - name: Coletar os dados da CAIXA
+      - name: Coletar e conferir os resultados
         run: node coleta/coletar.mjs publicar/dados
-      - name: Sondar fontes abertas (espelhos dos dados da CAIXA)
-        run: node coleta/sondar-fontes.mjs publicar/dados
       - name: Publicar
         run: |
           cp -r site/. publicar/
