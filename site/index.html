@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogo ou Passo? · Conexão com a CAIXA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Página temporária de diagnóstico: mesma linguagem visual do app (volante, bolas, vermelhão) */
+:root{color-scheme:light;--bg:#fff;--ink:#14161a;--mut:#575d68;--line:#e1e4e9;--card:#f4f5f7;--card2:#e7e9ed;--act:#d4371f;--on:#fff;--ok:#0a7a4d;--ok-t:#dcf3e9;--bad:#b3261b;--bad-t:#fbe3e0;--warn:#9a4705;--warn-t:#fcecdd;--lotofacil:#a5126c;--quina:#2a39c4;--megasena:#0a7a4d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d0f12;--ink:#eceef2;--mut:#a3a9b4;--line:#2a2e36;--card:#16191e;--card2:#22262d;--act:#ff6450;--on:#1a0a07;--ok:#46d89d;--ok-t:#112f24;--bad:#ff8173;--bad-t:#3a1714;--warn:#ffb36d;--warn-t:#372413;--lotofacil:#ff70b8;--quina:#9aa5ff;--megasena:#46d89d}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+h1,h2{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:34px;font-weight:800}h2{font-size:21px}
+p{margin:0}.mut{color:var(--mut);font-size:15px}
+.bloco{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px}
+.veredito{border-radius:22px;padding:18px;display:grid;gap:8px;color:var(--on);background:var(--act)}
+.veredito.ok{background:var(--ok)}.veredito.ruim{background:var(--bad)}
+.veredito b{font:800 clamp(30px,8vw,40px)/1.05 Archivo,sans-serif;letter-spacing:-.02em}
+.mod{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--bg);border-left:6px solid var(--c)}
+.mod-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--mut);width:max-content}
+.chip.ok{background:var(--ok-t);color:var(--ok)}.chip.bad{background:var(--bad-t);color:var(--bad)}.chip.warn{background:var(--warn-t);color:var(--warn)}
+.bolas{display:flex;flex-wrap:wrap;gap:6px}
+.bola{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--bg);font:700 14px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.det{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+button,.btn{min-height:48px;border-radius:14px;border:0;background:var(--act);color:var(--on);font:700 17px/1 Inter,sans-serif;padding:0 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn2{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <header style="display:grid;gap:6px">
+    <h1>Conexão com a CAIXA</h1>
+    <p class="mut">Esta página mostra se o robô de dados do Jogo ou Passo? consegue ler os resultados oficiais da CAIXA. Ela é temporária: quando o teste passar, aqui entra o app.</p>
+  </header>
+  <section id="veredito" class="veredito" aria-live="polite"><b>Carregando…</b><span>Buscando o último teste do robô.</span></section>
+  <section class="bloco"><h2>Robô (servidor do GitHub)</h2><div id="robo" style="display:grid;gap:10px"></div><p class="det" id="quando"></p></section>
+  <section class="bloco"><h2>Seu celular</h2><p class="mut">Testa se o próprio celular consegue ler a CAIXA direto, sem o robô. Se der certo, o app pode buscar os dados sozinho.</p><button id="testar" type="button">Testar agora</button><div id="cel" style="display:grid;gap:10px" aria-live="polite"></div></section>
+</main>
+<script>
+{
+const BASE='https://servicebus2.caixa.gov.br/portaldeloterias/api';
+const NOMES={megasena:'Mega-Sena',lotofacil:'Lotofácil',quina:'Quina'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dz=x=>String(x).padStart(2,'0');
+const dataBR=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?m[3]+'/'+m[2]+'/'+m[1]:'';};
+const horaBR=iso=>{try{return new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return iso;}};
+const bolas=(l,mod)=>'<div class="bolas" style="--c:var(--'+mod+')">'+l.map(x=>'<span class="bola">'+dz(x)+'</span>').join('')+'</div>';
+function cartao(mod,it){const u=it.ultimo,h=it.historico;
+  let s='<div class="mod" style="--c:var(--'+mod+')"><div class="mod-t"><b>'+NOMES[mod]+'</b><span class="chip '+(u.ok?'ok':'bad')+'">'+(u.ok?'Leu o último resultado':'Falhou')+'</span></div>';
+  if(u.ok)s+='<p>Concurso <b>'+u.concurso+'</b>, '+dataBR(u.data)+(u.acumulou?' · acumulou':'')+'</p>'+bolas(u.dezenas,mod)+(u.proximo&&u.proximo.concurso?'<p class="det">Próximo: concurso '+esc(u.proximo.concurso)+(u.proximo.data?', '+dataBR(u.proximo.data):'')+(u.proximo.estimativa?', prêmio estimado de '+Number(u.proximo.estimativa).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}):'')+'.</p>':'');
+  else s+='<p>'+esc(u.motivo)+'</p>';
+  s+='<p class="det">HTTP '+esc(u.http)+(u.tipo?' · '+esc(u.tipo):'')+' · '+esc(u.ms)+' ms</p>';
+  if(h)s+='<p class="det">Concurso antigo '+(h.ok?esc(h.concurso)+': '+(h.conferencia?esc(h.conferencia):'leu certo'):'('+esc(h.url.split('/').pop())+'): '+esc(h.motivo))+'</p>';
+  return s+'</div>';}
+async function carregar(){const v=document.getElementById('veredito'),robo=document.getElementById('robo');
+  try{const r=await fetch('dados/teste-conexao.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('sem relatório');const t=await r.json();
+    v.className='veredito '+(t.aprovado?'ok':'ruim');
+    v.innerHTML=t.aprovado?'<b>Aprovado</b><span>O robô leu dados reais da CAIXA, validou e conferiu um concurso antigo.</span>':'<b>Ainda não</b><span>O robô não conseguiu ler a CAIXA. O motivo de cada loteria está abaixo.</span>';
+    robo.innerHTML=Object.keys(t.modalidades).map(k=>cartao(k,t.modalidades[k])).join('')
+      +'<div class="mod" style="--c:var(--line)"><b>Arquivo com o histórico completo</b>'+Object.keys(t.download||{}).map(k=>{const d=t.download[k];return '<p class="det">'+NOMES[k]+': '+(d.planilha?'planilha recebida ('+Math.round(d.bytes/1024)+' KB)':'não veio planilha (HTTP '+esc(d.http)+(d.erro?', '+esc(d.erro):'')+')')+'</p>';}).join('')+'</div>';
+    document.getElementById('quando').textContent='Último teste: '+horaBR(t.fim||t.inicio)+' (horário de Brasília), feito pelo '+(t.executor||'robô')+'. O robô roda sozinho de tempos em tempos.';}
+  catch(e){v.className='veredito';v.innerHTML='<b>Esperando o robô</b><span>O primeiro teste ainda não terminou. Atualize a página em alguns minutos.</span>';robo.innerHTML='';}}
+document.getElementById('testar').addEventListener('click',async()=>{const out=document.getElementById('cel'),b=document.getElementById('testar');b.disabled=true;b.textContent='Testando…';out.innerHTML='';
+  const res=[];for(const mod of Object.keys(NOMES)){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);const r=await fetch(BASE+'/'+mod,{mode:'cors',cache:'no-store',signal:ctl.signal});clearTimeout(tm);
+      const j=await r.json();const l=(j.listaDezenas||[]).map(Number);res.push('<div class="mod" style="--c:var(--'+mod+')"><div class="mod-t"><b>'+NOMES[mod]+'</b><span class="chip ok">Funcionou</span></div><p>Concurso <b>'+esc(j.numero)+'</b>, '+esc(j.dataApuracao)+'</p>'+bolas(l,mod)+'</div>');}
+    catch(e){res.push('<div class="mod" style="--c:var(--'+mod+')"><div class="mod-t"><b>'+NOMES[mod]+'</b><span class="chip bad">Bloqueado</span></div><p class="det">'+(e&&e.name==='AbortError'?'A CAIXA não respondeu em 15 segundos.':'O navegador não deixou ler: a CAIXA não autoriza outros sites a buscar os dados direto, ou a conexão falhou.')+'</p></div>');}}
+  out.innerHTML=res.join('');b.disabled=false;b.textContent='Testar de novo';});
+carregar();
+}
+</script>
+</body>
+</html>
