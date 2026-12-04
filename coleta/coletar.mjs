@@ -23,6 +23,7 @@ const agoraISO = () => new Date().toISOString();
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const sha = b => createHash('sha256').update(b).digest('hex');
 const amostra = b => (b ? b.toString('utf8').replace(/\s+/g, ' ').slice(0, 300) : '');
+const textoVisivel = b => (b ? b.toString('utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 700) : '');
 const dataISO = s => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s || '').trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
 // ausente, zero e "não se aplica" são coisas diferentes: o que não veio fica null
 const num = v => (v === null || v === undefined || v === '' ? null : typeof v === 'number' ? v : Number(String(v).replace(/\./g, '').replace(',', '.')));
@@ -35,7 +36,8 @@ async function obter(url, { tentativas = 3, tempo = 15000 } = {}) {
     try {
       const r = await fetch(url, { headers: { Accept: 'application/json, */*;q=0.5', 'User-Agent': UA }, signal: ctl.signal, redirect: 'follow' });
       const corpo = Buffer.from(await r.arrayBuffer());
-      ultimo = { url, status: r.status, tipo: r.headers.get('content-type') || '', bytes: corpo.length, ms: Date.now() - t0, tentativa: i, corpo };
+      const cab = {}; for (const [k, v] of r.headers) if (/^(server|via|x-cache|x-iinfo|cf-ray|x-akamai|akamai|x-cdn|x-amz|x-azure|x-served-by|set-cookie)/i.test(k)) cab[k] = String(v).slice(0, 160);
+      ultimo = { url, status: r.status, tipo: r.headers.get('content-type') || '', bytes: corpo.length, ms: Date.now() - t0, tentativa: i, corpo, cab };
       if ((r.status === 429 || r.status >= 500) && i < tentativas) {
         const ra = parseInt(r.headers.get('retry-after') || '', 10);
         await espera(Math.min(30000, ra > 0 ? ra * 1000 : 2000 * i * i));
@@ -56,7 +58,7 @@ function ler(mod, r, pedido) {
   const m = MODS[mod];
   const base = { modalidade: mod, url: r.url, http: r.status, tipo: r.tipo || null, bytes: r.bytes || 0, ms: r.ms, tentativas: r.tentativa || 1 };
   if (r.status === 0) return { ...base, ok: false, motivo: 'Sem resposta: ' + r.erro };
-  if (r.status !== 200) return { ...base, ok: false, motivo: 'HTTP ' + r.status, amostra: amostra(r.corpo) };
+  if (r.status !== 200) return { ...base, ok: false, motivo: 'HTTP ' + r.status, amostra: amostra(r.corpo), pagina: textoVisivel(r.corpo), cabecalhos: r.cab || {} };
   let j;
   try { j = JSON.parse(r.corpo.toString('utf8')); } catch { return { ...base, ok: false, motivo: 'A resposta não é JSON (página de erro ou vazia)', amostra: amostra(r.corpo) }; }
   if (!j || typeof j !== 'object' || Array.isArray(j)) return { ...base, ok: false, motivo: 'JSON sem o formato esperado', amostra: amostra(r.corpo) };
@@ -85,7 +87,7 @@ function ler(mod, r, pedido) {
 const resumo = v => v.ok
   ? { ok: true, url: v.url, http: v.http, tipo: v.tipo, bytes: v.bytes, ms: v.ms, concurso: v.resultado.concurso, data: v.resultado.data, dezenas: v.resultado.dezenas,
       acumulou: v.resultado.acumulou, faixas: v.resultado.rateio ? v.resultado.rateio.length : null, proximo: v.proximo, camposExtras: v.camposExtras, sha256: v.sha256 }
-  : { ok: false, url: v.url, http: v.http, tipo: v.tipo, bytes: v.bytes, ms: v.ms, motivo: v.motivo, amostra: v.amostra };
+  : { ok: false, url: v.url, http: v.http, tipo: v.tipo, bytes: v.bytes, ms: v.ms, motivo: v.motivo, amostra: v.amostra, pagina: v.pagina, cabecalhos: v.cabecalhos };
 
 async function main() {
   await mkdir(path.join(SAIDA, 'bruto'), { recursive: true });

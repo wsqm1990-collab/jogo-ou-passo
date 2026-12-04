@@ -5,11 +5,8 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # janela dos sorteios (19h às 22h59 em Brasília): a cada 15 minutos
-    - cron: '*/15 22,23 * * 1-6'
-    - cron: '*/15 0,1 * * 0,2-6'
-    # resto do dia: a cada 3 horas
-    - cron: '17 */3 * * *'
+    # enquanto a CAIXA recusar o servidor do GitHub: um teste por dia (9h17 em Brasília)
+    - cron: '17 12 * * *'
 
 permissions:
   contents: write
