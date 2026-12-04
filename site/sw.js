@@ -1,5 +1,5 @@
 // Service worker do Jogo ou Passo?: o app abre sem internet e se atualiza sozinho.
-const VERSAO = 'jop-eb6624eb74';
+const VERSAO = 'jop-0f5cc220b2';
 const NUCLEO = ['./', './index.html', './manifest.webmanifest', './icones/icone-192.png', './icones/icone-512.png', './icones/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

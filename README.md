@@ -1,6 +1,6 @@
 # Jogo ou Passo?
 
-App independente que decide, todo dia, se vale jogar ou passar nas Loterias CAIXA, dentro dos limites de gasto do usuário. A aposta é feita só nos canais oficiais da CAIXA.
+App independente que decide, todo dia, se vale jogar ou passar nas Loterias CAIXA (Lotofácil, Quina e Mega-Sena), dentro dos limites de gasto do usuário. A aposta é feita só nos canais oficiais da CAIXA. O app não tem ligação com a CAIXA.
 
 ## Instalar no celular
 
@@ -9,33 +9,44 @@ App independente que decide, todo dia, se vale jogar ou passar nas Loterias CAIX
 
 O app abre sem internet e se atualiza sozinho quando sai uma versão nova. Os dados pessoais (limites, apostas) ficam no próprio aparelho; para levar a outro aparelho, use *Ajustes → Copiar backup*.
 
-## Etapa atual: conexão com a CAIXA
+## De onde vêm os resultados
 
-Antes de ligar o app aos dados reais, o robô prova que consegue ler a fonte oficial (bíblia do app, págs. 5 e 14):
+A CAIXA recusa consultas automáticas vindas dos servidores do GitHub, então o robô lê fontes abertas que copiam os resultados oficiais e confere uma com a outra:
 
-- busca o último resultado da Mega-Sena, da Lotofácil e da Quina no serviço de resultados da CAIXA;
-- valida modalidade, número do concurso, data e dezenas; uma resposta HTML, vazia ou de outra loteria reprova o teste;
-- busca um concurso antigo e confere a Mega-Sena 2500 (05 16 25 32 39 55, em 13/07/2022);
-- sonda o arquivo em lote ("Download de Resultados");
-- guarda a resposta original com data da coleta e hash SHA-256.
+| Fonte | Uso |
+| --- | --- |
+| [ValorFinal](https://valorfinal.com.br) (licença CC BY 4.0) | histórico completo |
+| [loterias.json](https://github.com/eitchtee/loterias.json) | segunda conferência do histórico |
+| [API Loterias CAIXA](https://github.com/guto-alves/loterias-api) | último resultado, premiação por faixa e próximo concurso |
+| CAIXA (oficial) | o robô tenta a cada coleta; hoje ela bloqueia |
 
-A página publicada mostra o resultado do teste e tem um botão para testar a leitura direto do celular.
+Um concurso só conta como **conferido** quando duas fontes trazem exatamente as mesmas dezenas. Se as fontes discordam, o concurso fica de fora e a divergência é registrada. A fonte primária é sempre a CAIXA.
+
+Se o robô atrasar, o próprio app busca o último resultado direto na API aberta e avisa que aquele dado ainda tem uma fonte só.
+
+## Calendário
+
+- Segunda a sexta: sorteios às 21h, apostas até 20h do mesmo dia.
+- Domingo: sorteios às 11h, apostas até 22h de sábado. Sábado não tem sorteio.
+- Lotofácil e Quina: domingo a sexta. Mega-Sena: domingo, terça e quinta.
+
+O próximo concurso de cada loteria vem sempre dos resultados publicados. Feriados e concursos especiais (Natal, 31/12, Mega da Virada) ficam em `coleta/calendario.json`, que dá para corrigir direto no GitHub; o robô leva a mudança para o app na coleta seguinte.
 
 ## Como funciona
 
 | Parte | Onde fica | O que faz |
 | --- | --- | --- |
-| Robô de dados | `coleta/coletar.mjs` | Node 20+, sem dependências. Lê, valida e grava JSON. |
-| Agendamento | `.github/workflows/dados.yml` | Roda a cada 15 min na janela dos sorteios (19h–23h de Brasília) e a cada 3 h no resto do dia. Também roda a cada mudança e pelo botão *Run workflow*. |
-| App | `site/index.html` | O app instalável (PWA): tutorial, decisão do dia, ciência, histórico e ajustes. Funciona sem internet. |
-| Página de conexão | `site/conexao.html` | Mostra o último teste do robô e testa a leitura direto do celular. |
+| Robô de dados | `coleta/coletar.mjs` | Node 20+, sem dependências. Lê as fontes, confere, valida e grava JSON. |
+| Calendário especial | `coleta/calendario.json` | Datas e horários fora da regra (feriados, Mega da Virada). |
+| Agendamento | `.github/workflows/dados.yml` | A cada 20 min depois dos sorteios (21h–23h40 de seg a sex; 11h–13h40 aos domingos) e a cada 3 h no resto do tempo. Também roda a cada mudança e pelo botão *Run workflow*. |
+| App | `site/index.html` | O app instalável (PWA): tutorial, decisão do dia, ciência, histórico e ajustes. Tem modo demonstração em *Ajustes*. |
 
 ### Arquivos gerados (branch `gh-pages`, pasta `dados/`)
 
-- `teste-conexao.json`: prova de integração (horário, HTTP, formato, concurso, dezenas, conferência).
-- `estado.json`: último resultado e próximo concurso de cada loteria. Se uma coleta falhar, fica a última versão válida, com a data dela.
-- `historico-<loteria>.json`: resultados acumulados, um por concurso.
-- `bruto/<loteria>-ultimo.json`: resposta original da CAIXA, para diagnóstico.
+- `estado.json`: último resultado, premiação, próximo concurso, resumo do histórico, situação das fontes e o calendário especial.
+- `historico-<loteria>.json`: todos os concursos, cada um com `[concurso, data, dezenas, fontes que concordam]`. Só muda quando sai concurso novo.
+- `rateio-<loteria>.json`: premiação por faixa dos concursos recentes (`[acertos, ganhadores, valor em centavos]`), usada para conferir as apostas.
+- `teste-fontes.json`: como cada fonte respondeu na última coleta.
 
 ## Rodar localmente
 
@@ -43,7 +54,4 @@ A página publicada mostra o resultado do teste e tem um botão para testar a le
 node coleta/coletar.mjs saida
 ```
 
-## Fontes
-
-- Serviço de resultados: `https://servicebus2.caixa.gov.br/portaldeloterias/api` (endereço não documentado oficialmente; formato e disponibilidade são verificados a cada coleta).
-- Regras, preços e calendário: https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx
+Regras, preços e calendário oficiais: https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx
