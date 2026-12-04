@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "inicio": "2026-12-04T13:29:29.846Z",
+ "inicio": "2026-12-04T13:31:11.730Z",
  "executor": "GitHub Actions",
  "node": "v20.20.2",
  "modalidades": {
@@ -10,14 +10,14 @@
     "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
     "http": 403,
     "tipo": "text/html; charset=utf-8",
-    "bytes": 10412,
-    "ms": 2475,
+    "bytes": 10413,
+    "ms": 566,
     "motivo": "HTTP 403",
     "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com",
-    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:29:32 servicebus2.caixa.gov.br/portaldeloterias/api/megasena Your IP 48.211.213.42 Request ID e6edf94438b763bd060dacfaea46686e Status Code 403 Edge Location IAD",
+    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:31:12 servicebus2.caixa.gov.br/portaldeloterias/api/megasena Your IP 52.176.123.178 Request ID 4fc260ce98b847746077445139306a24 Status Code 403 Edge Location IAD",
     "cabecalhos": {
      "server": "azion webserver",
-     "set-cookie": "__uzmd=1796390972; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:29:32 GMT; Max-Age=15724800; SameSite=Lax"
+     "set-cookie": "__uzmd=1796391072; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:31:12 GMT; Max-Age=15724800; SameSite=Lax"
     }
    },
    "historico": {
@@ -25,14 +25,14 @@
     "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena/2500",
     "http": 403,
     "tipo": "text/html; charset=utf-8",
-    "bytes": 10422,
-    "ms": 14,
+    "bytes": 10423,
+    "ms": 50,
     "motivo": "HTTP 403",
     "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com",
-    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:29:33 servicebus2.caixa.gov.br/portaldeloterias/api/megasena/2500 Your IP 48.211.213.42 Request ID 211c6a5676633ffcb380f15389f7982e Status Code 403 Edge Location IAD",
+    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:31:13 servicebus2.caixa.gov.br/portaldeloterias/api/megasena/2500 Your IP 52.176.123.178 Request ID ff08bda45e85989d24b6568333a25101 Status Code 403 Edge Location IAD",
     "cabecalhos": {
      "server": "azion webserver",
-     "set-cookie": "__uzmd=1796390973; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:29:33 GMT; Max-Age=15724800; SameSite=Lax"
+     "set-cookie": "__uzmd=1796391073; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:31:13 GMT; Max-Age=15724800; SameSite=Lax"
     }
    }
   },
@@ -42,14 +42,14 @@
     "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil",
     "http": 403,
     "tipo": "text/html; charset=utf-8",
-    "bytes": 10414,
-    "ms": 14,
+    "bytes": 10415,
+    "ms": 51,
     "motivo": "HTTP 403",
     "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com",
-    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:29:33 servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil Your IP 48.211.213.42 Request ID b11ba0146da1dca19c98b1dbeda54307 Status Code 403 Edge Location IAD",
+    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:31:13 servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil Your IP 52.176.123.178 Request ID cb95b80d2c1c95d1e88c631755a0a7d1 Status Code 403 Edge Location IAD",
     "cabecalhos": {
      "server": "azion webserver",
-     "set-cookie": "__uzmd=1796390973; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:29:33 GMT; Max-Age=15724800; SameSite=Lax"
+     "set-cookie": "__uzmd=1796391073; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:31:13 GMT; Max-Age=15724800; SameSite=Lax"
     }
    }
   },
@@ -59,14 +59,14 @@
     "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/quina",
     "http": 403,
     "tipo": "text/html; charset=utf-8",
-    "bytes": 10406,
-    "ms": 14,
+    "bytes": 10407,
+    "ms": 48,
     "motivo": "HTTP 403",
     "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com",
-    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:29:34 servicebus2.caixa.gov.br/portaldeloterias/api/quina Your IP 48.211.213.42 Request ID b8de60899eb822cb9409397360de541a Status Code 403 Edge Location IAD",
+    "pagina": "Azion - Default error page Forbidden Error Details 2026-12-04 13:31:14 servicebus2.caixa.gov.br/portaldeloterias/api/quina Your IP 52.176.123.178 Request ID b757a4c79863d25f50ebac6ce7fbe3fc Status Code 403 Edge Location IAD",
     "cabecalhos": {
      "server": "azion webserver",
-     "set-cookie": "__uzmd=1796390974; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:29:34 GMT; Max-Age=15724800; SameSite=Lax"
+     "set-cookie": "__uzmd=1796391074; HttpOnly; path=/; Expires=Fri, 04-Jun-27 13:31:14 GMT; Max-Age=15724800; SameSite=Lax"
     }
    }
   }
@@ -76,8 +76,8 @@
    "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Mega-Sena",
    "http": 403,
    "tipo": "text/html; charset=utf-8",
-   "bytes": 10476,
-   "ms": 19,
+   "bytes": 10477,
+   "ms": 51,
    "planilha": false,
    "erro": null,
    "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
@@ -86,8 +86,8 @@
    "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Lotof%C3%A1cil",
    "http": 403,
    "tipo": "text/html; charset=utf-8",
-   "bytes": 10486,
-   "ms": 17,
+   "bytes": 10487,
+   "ms": 55,
    "planilha": false,
    "erro": null,
    "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
@@ -96,13 +96,13 @@
    "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Quina",
    "http": 403,
    "tipo": "text/html; charset=utf-8",
-   "bytes": 10468,
-   "ms": 15,
+   "bytes": 10469,
+   "ms": 49,
    "planilha": false,
    "erro": null,
    "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
   }
  },
- "fim": "2026-12-04T13:29:38.017Z",
+ "fim": "2026-12-04T13:31:18.205Z",
  "aprovado": false
 }

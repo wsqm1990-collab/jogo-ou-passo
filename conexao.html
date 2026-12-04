@@ -69,9 +69,14 @@ async function carregar(){const v=document.getElementById('veredito'),robo=docum
     document.getElementById('quando').textContent='Último teste: '+horaBR(t.fim||t.inicio)+' (horário de Brasília), feito pelo '+(t.executor||'robô')+'. O robô roda sozinho de tempos em tempos.';}
   catch(e){v.className='veredito';v.innerHTML='<b>Esperando o robô</b><span>O primeiro teste ainda não terminou. Atualize a página em alguns minutos.</span>';robo.innerHTML='';}}
 document.getElementById('testar').addEventListener('click',async()=>{const out=document.getElementById('cel'),b=document.getElementById('testar');b.disabled=true;b.textContent='Testando…';out.innerHTML='';
-  const res=[];for(const mod of Object.keys(NOMES)){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);const r=await fetch(BASE+'/'+mod,{mode:'cors',cache:'no-store',signal:ctl.signal});clearTimeout(tm);
-      const j=await r.json();const l=(j.listaDezenas||[]).map(Number);res.push('<div class="mod" style="--c:var(--'+mod+')"><div class="mod-t"><b>'+NOMES[mod]+'</b><span class="chip ok">Funcionou</span></div><p>Concurso <b>'+esc(j.numero)+'</b>, '+esc(j.dataApuracao)+'</p>'+bolas(l,mod)+'</div>');}
-    catch(e){res.push('<div class="mod" style="--c:var(--'+mod+')"><div class="mod-t"><b>'+NOMES[mod]+'</b><span class="chip bad">Bloqueado</span></div><p class="det">'+(e&&e.name==='AbortError'?'A CAIXA não respondeu em 15 segundos.':'O navegador não deixou ler: a CAIXA não autoriza outros sites a buscar os dados direto, ou a conexão falhou.')+'</p></div>');}}
+  const res=[],falha=(mod,txt)=>res.push('<div class="mod" style="--c:var(--'+mod+')"><div class="mod-t"><b>'+NOMES[mod]+'</b><span class="chip bad">Não funcionou</span></div><p class="det">'+txt+'</p></div>');
+  for(const mod of Object.keys(NOMES)){let r;const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),15000);
+    try{r=await fetch(BASE+'/'+mod,{mode:'cors',cache:'no-store',signal:ctl.signal});}
+    catch(e){clearTimeout(tm);falha(mod,e&&e.name==='AbortError'?'A CAIXA não respondeu em 15 segundos.':'O navegador bloqueou a leitura: a CAIXA não autoriza outros sites a buscar os dados direto (ou a internet caiu).');continue;}
+    clearTimeout(tm);if(!r.ok){falha(mod,'A CAIXA respondeu, mas recusou o pedido (HTTP '+r.status+').');continue;}
+    let j;try{j=await r.json();}catch(e){falha(mod,'A CAIXA respondeu algo que não é resultado (talvez uma página de verificação).');continue;}
+    const l=(j.listaDezenas||[]).map(Number);res.push('<div class="mod" style="--c:var(--'+mod+')"><div class="mod-t"><b>'+NOMES[mod]+'</b><span class="chip ok">Funcionou</span></div><p>Concurso <b>'+esc(j.numero)+'</b>, '+esc(j.dataApuracao)+'</p>'+bolas(l,mod)+'</div>');}
+  const okTodos=res.every(x=>x.includes('chip ok'));res.unshift('<p><b>'+(okTodos?'Seu celular consegue ler a CAIXA direto. O app pode buscar os dados sozinho.':'Seu celular não conseguiu ler a CAIXA direto.')+'</b> Me conte o que apareceu aqui.</p>');
   out.innerHTML=res.join('');b.disabled=false;b.textContent='Testar de novo';});
 carregar();
 }
