@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-04T21:24:31.282Z",
+ "atualizadoEm": "2026-12-04T21:31:40.868Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -48,24 +48,21 @@
     ],
     "acumulou": true,
     "premiacao": [
-     {
-      "acertos": 6,
-      "descricao": "6 acertos",
-      "ganhadores": 0,
-      "valor": 0
-     },
-     {
-      "acertos": 5,
-      "descricao": "5 acertos",
-      "ganhadores": 98,
-      "valor": 20333.05
-     },
-     {
-      "acertos": 4,
-      "descricao": "4 acertos",
-      "ganhadores": 5748,
-      "valor": 495.23
-     }
+     [
+      6,
+      0,
+      0
+     ],
+     [
+      5,
+      98,
+      2033305
+     ],
+     [
+      4,
+      5748,
+      49523
+     ]
     ]
    },
    "proximo": {
@@ -78,8 +75,8 @@
     "de": 1,
     "ate": 3094,
     "total": 3094,
-    "conferidos": 1,
-    "umaFonte": 3093,
+    "conferidos": 3094,
+    "umaFonte": 0,
     "divergentes": 0
    },
    "conflitos": [],
@@ -131,36 +128,31 @@
     ],
     "acumulou": true,
     "premiacao": [
-     {
-      "acertos": 15,
-      "descricao": "15 acertos",
-      "ganhadores": 0,
-      "valor": 0
-     },
-     {
-      "acertos": 14,
-      "descricao": "14 acertos",
-      "ganhadores": 229,
-      "valor": 1907.43
-     },
-     {
-      "acertos": 13,
-      "descricao": "13 acertos",
-      "ganhadores": 8821,
-      "valor": 35
-     },
-     {
-      "acertos": 12,
-      "descricao": "12 acertos",
-      "ganhadores": 105174,
-      "valor": 14
-     },
-     {
-      "acertos": 11,
-      "descricao": "11 acertos",
-      "ganhadores": 553251,
-      "valor": 7
-     }
+     [
+      15,
+      0,
+      0
+     ],
+     [
+      14,
+      229,
+      190743
+     ],
+     [
+      13,
+      8821,
+      3500
+     ],
+     [
+      12,
+      105174,
+      1400
+     ],
+     [
+      11,
+      553251,
+      700
+     ]
     ]
    },
    "proximo": {
@@ -173,8 +165,8 @@
     "de": 1,
     "ate": 3845,
     "total": 3845,
-    "conferidos": 1,
-    "umaFonte": 3844,
+    "conferidos": 3845,
+    "umaFonte": 0,
     "divergentes": 0
    },
    "conflitos": [],
@@ -206,30 +198,26 @@
     ],
     "acumulou": true,
     "premiacao": [
-     {
-      "acertos": 5,
-      "descricao": "5 acertos",
-      "ganhadores": 0,
-      "valor": 0
-     },
-     {
-      "acertos": 4,
-      "descricao": "4 acertos",
-      "ganhadores": 13,
-      "valor": 22601.33
-     },
-     {
-      "acertos": 3,
-      "descricao": "3 acertos",
-      "ganhadores": 1583,
-      "valor": 176.76
-     },
-     {
-      "acertos": 2,
-      "descricao": "2 acertos",
-      "ganhadores": 45706,
-      "valor": 6.12
-     }
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      13,
+      2260133
+     ],
+     [
+      3,
+      1583,
+      17676
+     ],
+     [
+      2,
+      45706,
+      612
+     ]
     ]
    },
    "proximo": {
@@ -242,12 +230,59 @@
     "de": 1,
     "ate": 7177,
     "total": 7177,
-    "conferidos": 1,
-    "umaFonte": 7176,
+    "conferidos": 7177,
+    "umaFonte": 0,
     "divergentes": 0
    },
    "conflitos": [],
    "alertas": []
+  }
+ },
+ "calendario": {
+  "nota": "Datas e horários especiais. Fonte: cronograma de dezembro de 2026 da CAIXA e notícias. A CAIXA pode mudar; o próximo concurso de cada loteria sempre vem dos resultados publicados.",
+  "atualizado": "2026-12-04",
+  "regra": "Segunda a sexta: sorteio às 21h, apostas até 20h do mesmo dia. Domingo: sorteio às 11h, apostas até 22h de sábado. Sábado: sem sorteio.",
+  "datas": {
+   "2026-12-24": {
+    "sorteio": "17:00",
+    "fecha": "16:00",
+    "nome": "Véspera de Natal: sorteios às 17h, apostas até 16h"
+   },
+   "2026-12-25": {
+    "sem": true,
+    "nome": "Natal: sem sorteios"
+   },
+   "2026-12-31": {
+    "sem": true,
+    "nome": "31 de dezembro: sem sorteios"
+   },
+   "2027-01-01": {
+    "sem": [
+     "lotofacil",
+     "quina"
+    ],
+    "sorteio": "11:00",
+    "fecha": "2026-12-31T22:00",
+    "nome": "1º de janeiro: só a Mega da Virada, às 11h; apostas até 22h de 31/12"
+   }
+  },
+  "pausas": {
+   "megasena": [
+    [
+     "2026-12-17",
+     "2026-12-31"
+    ]
+   ]
+  },
+  "extras": {
+   "megasena": [
+    "2027-01-01"
+   ]
+  },
+  "concursos": {
+   "megasena": {
+    "3100": "Mega da Virada"
+   }
   }
  }
 }
