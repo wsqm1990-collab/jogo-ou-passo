@@ -1,0 +1,14 @@
+{
+  "nota": "Datas e horários especiais. Fonte: cronograma de dezembro de 2026 da CAIXA e notícias. A CAIXA pode mudar; o próximo concurso de cada loteria sempre vem dos resultados publicados.",
+  "atualizado": "2026-12-04",
+  "regra": "Segunda a sexta: sorteio às 21h, apostas até 20h do mesmo dia. Domingo: sorteio às 11h, apostas até 22h de sábado. Sábado: sem sorteio.",
+  "datas": {
+    "2026-12-24": { "sorteio": "17:00", "fecha": "16:00", "nome": "Véspera de Natal: sorteios às 17h, apostas até 16h" },
+    "2026-12-25": { "sem": true, "nome": "Natal: sem sorteios" },
+    "2026-12-31": { "sem": true, "nome": "31 de dezembro: sem sorteios" },
+    "2027-01-01": { "sem": ["lotofacil", "quina"], "sorteio": "11:00", "fecha": "2026-12-31T22:00", "nome": "1º de janeiro: só a Mega da Virada, às 11h; apostas até 22h de 31/12" }
+  },
+  "pausas": { "megasena": [["2026-12-17", "2026-12-31"]] },
+  "extras": { "megasena": ["2027-01-01"] },
+  "concursos": { "megasena": { "3100": "Mega da Virada" } }
+}

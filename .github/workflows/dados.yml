@@ -5,9 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # depois dos sorteios das 21h (seg a sex): a cada 20 minutos, das 21h30 à meia-noite em Brasília
+    # depois dos sorteios das 21h (seg a sex): a cada 20 minutos, das 21h às 23h40 em Brasília
     - cron: '*/20 0-2 * * 2-6'
-    # depois dos sorteios de domingo às 11h: a cada 20 minutos, das 11h30 às 14h em Brasília
+    # depois dos sorteios de domingo às 11h: a cada 20 minutos, das 11h às 13h40 em Brasília
     - cron: '*/20 14-16 * * 0'
     # no resto do tempo: a cada 3 horas
     - cron: '17 */3 * * *'
@@ -44,6 +44,9 @@ jobs:
         run: node coleta/coletar.mjs publicar/dados
       - name: Publicar
         run: |
+          # o app publicado fica igual à pasta site/ (arquivos apagados lá somem daqui também); os dados ficam
+          find publicar -mindepth 1 -maxdepth 1 ! -name dados ! -name .git -exec rm -rf {} +
+          rm -rf publicar/dados/bruto publicar/dados/fontes-alternativas.json publicar/dados/teste-conexao.json
           cp -r site/. publicar/
           touch publicar/.nojekyll
           cd publicar

@@ -23,7 +23,10 @@ const FONTES = {
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const isoDe = s => { s = String(s || '').trim(); let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return `${m[1]}-${m[2]}-${m[3]}`; m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; };
 const num = v => (v === null || v === undefined || v === '' ? null : typeof v === 'number' ? v : Number(String(v).replace(/\./g, '').replace(',', '.')));
-const dzDe = o => { const l = o && (o.listaDezenas || o.dezenas || o.numeros); return Array.isArray(l) ? l.map(Number) : null; };
+const dzDe = o => { const l = o && (o.listaDezenas || o.dezenas || o.numeros || o.resultado); return Array.isArray(l) ? l.map(Number) : null; };
+const centavos = v => (v === null || v === undefined || !Number.isFinite(v) ? null : Math.round(v * 100));
+// premiação compacta: [acertos, ganhadores, valor em centavos]
+const compacta = p => (p || []).filter(f => Number.isFinite(f.acertos)).map(f => [f.acertos, f.ganhadores, centavos(f.valor)]);
 const valido = (m, dz) => Array.isArray(dz) && dz.length === MODS[m].k && dz.every(x => Number.isInteger(x) && x >= 1 && x <= MODS[m].N) && new Set(dz).size === MODS[m].k;
 
 async function obter(url, tentativas = 2) {
@@ -110,6 +113,19 @@ async function main() {
     const uApi = ultimoDe(json(resp.api)), uCx = ultimoDe(json(resp.caixa));
     if (uApi) junta('api', uApi); else alertas.push('API aberta indisponível (HTTP ' + resp.api.status + ')');
     if (uCx) junta('caixa', uCx);
+    // premiação guardada concurso a concurso (para conferir apostas)
+    const rateio = (await ler(`rateio-${mod}.json`)) || {};
+    for (const u of [uApi, uCx]) if (u && u.premiacao && u.premiacao.length) rateio[u.num] = compacta(u.premiacao);
+    // concursos recentes com uma fonte só ou sem premiação: busca um a um na API aberta (no máximo 8 por vez)
+    const nums = [...mapa.values()].filter(e => !e.conflito).map(e => e.num).sort((a, b) => a - b);
+    const faltam = nums.slice(-15).filter(n => mapa.get(n).fontes.length < 2 || !rateio[n]).slice(-8);
+    for (const n of faltam) {
+      const r = await obter(`https://loteriascaixa-api.herokuapp.com/api/${mod}/${n}`, 1);
+      const u = ultimoDe(json(r));
+      if (u && u.num === n) { junta('api', u); if (u.premiacao && u.premiacao.length) rateio[n] = compacta(u.premiacao); }
+      else alertas.push(`API aberta sem o concurso ${n} (HTTP ${r.status})`);
+      await espera(300);
+    }
     const lista = [...mapa.values()].filter(e => !e.conflito).sort((a, b) => a.num - b.num);
     if (!lista.length) { estado.modalidades[mod] = { ...(anterior && anterior.modalidades && anterior.modalidades[mod] || {}), ok: false, falhaEm: agora, alertas }; continue; }
 
@@ -123,25 +139,24 @@ async function main() {
     estado.modalidades[mod] = {
       ok: true,
       ultimo: { concurso: ult.num, data: ult.data, dezenas: ult.dz, fontes: ult.fontes, conferido: ult.fontes.length >= 2,
-        ordem: det && det.ordem ? det.ordem.map(Number) : null, acumulou: det ? det.acumulou : null, premiacao: det ? det.premiacao : null },
+        ordem: det && det.ordem ? det.ordem.map(Number) : null, acumulou: det ? det.acumulou : null, premiacao: rateio[ult.num] || null },
       proximo: prox && prox.concurso > ult.num ? prox : null,
       historico: { de: lista[0].num, ate: ult.num, total: lista.length, conferidos: confer, umaFonte: lista.length - confer, divergentes: conflitos.length },
       conflitos: conflitos.slice(-20), alertas
     };
     // arquivos públicos
-    await writeFile(path.join(SAIDA, `historico-${mod}.json`), JSON.stringify({ modalidade: mod, atualizadoEm: agora,
+    // sem carimbo de hora: o arquivo só muda quando sai concurso novo
+    await writeFile(path.join(SAIDA, `historico-${mod}.json`), JSON.stringify({ modalidade: mod, ate: ult.num,
       legenda: 'cada item: [concurso, data, dezenas, fontes que concordam]',
       concursos: lista.map(e => [e.num, e.data, e.dz, e.fontes.length]) }));
-    // premiação acumulada concurso a concurso (para conferir apostas)
-    const rateio = (await ler(`rateio-${mod}.json`)) || {};
-    if (det && det.premiacao) rateio[det.num] = det.premiacao.map(p => [p.acertos, p.ganhadores, p.valor]);
     const chaves = Object.keys(rateio).map(Number).sort((a, b) => b - a).slice(0, 400);
     await writeFile(path.join(SAIDA, `rateio-${mod}.json`), JSON.stringify(Object.fromEntries(chaves.map(k => [k, rateio[k]]))));
   }
+  try { estado.calendario = JSON.parse(await readFile(new URL('./calendario.json', import.meta.url), 'utf8')); } catch (e) { console.error('calendário especial:', e.message); }
   for (const [fid, f] of Object.entries(FONTES)) estado.fontes[fid] = { nome: f.nome, ok: Object.values(teste.fontes[fid].modalidades).some(x => x.http === 200) };
   teste.fim = new Date().toISOString();
   await writeFile(path.join(SAIDA, 'estado.json'), JSON.stringify(estado, null, 1));
   await writeFile(path.join(SAIDA, 'teste-fontes.json'), JSON.stringify(teste, null, 1));
-  console.log(JSON.stringify(estado, (k, v) => (k === 'premiacao' && Array.isArray(v) ? v.length + ' faixas' : v), 1));
+  console.log(JSON.stringify(estado, (k, v) => (k === 'premiacao' && Array.isArray(v) ? JSON.stringify(v) : k === 'calendario' ? '(calendário especial)' : v), 1));
 }
 main().catch(e => { console.error(e); process.exit(1); });
