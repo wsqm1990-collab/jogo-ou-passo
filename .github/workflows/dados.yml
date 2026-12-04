@@ -38,6 +38,8 @@ jobs:
           fi
       - name: Coletar os dados da CAIXA
         run: node coleta/coletar.mjs publicar/dados
+      - name: Sondar fontes abertas (espelhos dos dados da CAIXA)
+        run: node coleta/sondar-fontes.mjs publicar/dados
       - name: Publicar
         run: |
           cp -r site/. publicar/
