@@ -1,0 +1,88 @@
+{
+ "versao": 1,
+ "inicio": "2026-12-04T13:28:01.950Z",
+ "executor": "GitHub Actions",
+ "node": "v20.20.2",
+ "modalidades": {
+  "megasena": {
+   "ultimo": {
+    "ok": false,
+    "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
+    "http": 403,
+    "tipo": "text/html; charset=utf-8",
+    "bytes": 10413,
+    "ms": 487,
+    "motivo": "HTTP 403",
+    "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
+   },
+   "historico": {
+    "ok": false,
+    "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena/2500",
+    "http": 403,
+    "tipo": "text/html; charset=utf-8",
+    "bytes": 10423,
+    "ms": 45,
+    "motivo": "HTTP 403",
+    "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
+   }
+  },
+  "lotofacil": {
+   "ultimo": {
+    "ok": false,
+    "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil",
+    "http": 403,
+    "tipo": "text/html; charset=utf-8",
+    "bytes": 10415,
+    "ms": 47,
+    "motivo": "HTTP 403",
+    "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
+   }
+  },
+  "quina": {
+   "ultimo": {
+    "ok": false,
+    "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/quina",
+    "http": 403,
+    "tipo": "text/html; charset=utf-8",
+    "bytes": 10407,
+    "ms": 45,
+    "motivo": "HTTP 403",
+    "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
+   }
+  }
+ },
+ "download": {
+  "megasena": {
+   "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Mega-Sena",
+   "http": 403,
+   "tipo": "text/html; charset=utf-8",
+   "bytes": 10477,
+   "ms": 45,
+   "planilha": false,
+   "erro": null,
+   "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
+  },
+  "lotofacil": {
+   "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Lotof%C3%A1cil",
+   "http": 403,
+   "tipo": "text/html; charset=utf-8",
+   "bytes": 10487,
+   "ms": 47,
+   "planilha": false,
+   "erro": null,
+   "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
+  },
+  "quina": {
+   "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Quina",
+   "http": 403,
+   "tipo": "text/html; charset=utf-8",
+   "bytes": 10469,
+   "ms": 47,
+   "planilha": false,
+   "erro": null,
+   "amostra": "<!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"UTF-8\"> <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"> <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"> <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin> <link href=\"https://fonts.googleapis.com"
+  }
+ },
+ "fim": "2026-12-04T13:28:08.315Z",
+ "aprovado": false
+}

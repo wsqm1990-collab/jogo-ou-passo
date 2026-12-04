@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogo ou Passo?</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d4371f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jogo ou Passo?">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icones/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE    ferramenta do dia a dia com dinheiro: calma e confiável, com um pouco da festa de um volante de loteria
+   IDEA     um volante impresso e o cartão de veredito de um juiz: Jogo ou Passo
+   PICTURE  o cartão do veredito: palavra enorme, bolas numeradas e uma grade de 100 pontos com a chance real
+   COLOUR   papel branco ou noite; vermelhão para a ação; cada loteria com sua tinta (magenta, ultramar, verde)
+   TYPE     Archivo para títulos e números, Inter para o texto
+   LAYOUT   uma coluna de até 760px com abas embaixo; no celular, título, cartão e ação no primeiro terço */
+:root{color-scheme:light;--bg:#fff;--ink:#14161a;--mut:#575d68;--line:#e1e4e9;--card:#f4f5f7;--card2:#e7e9ed;--act:#d4371f;--on-act:#fff;--on-m:#fff;--lf:#a5126c;--lf-t:#fae4f0;--qn:#2a39c4;--qn-t:#e6e8fb;--ms:#0a7a4d;--ms-t:#dcf3e9;--pass:#3a414e;--pass-t:#e6e8ed;--warn:#9a4705;--warn-t:#fcecdd;--bad:#b3261b;--bad-t:#fbe3e0;--sh:0 1px 2px rgba(15,17,21,.06),0 10px 28px rgba(15,17,21,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d0f12;--ink:#eceef2;--mut:#a3a9b4;--line:#2a2e36;--card:#16191e;--card2:#22262d;--act:#ff6450;--on-act:#1a0a07;--on-m:#0c0e12;--lf:#ff70b8;--lf-t:#36172b;--qn:#9aa5ff;--qn-t:#1c2150;--ms:#46d89d;--ms-t:#112f24;--pass:#c6ccd6;--pass-t:#252931;--warn:#ffb36d;--warn-t:#372413;--bad:#ff8173;--bad-t:#3a1714;--sh:0 1px 2px rgba(0,0,0,.5)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d0f12;--ink:#eceef2;--mut:#a3a9b4;--line:#2a2e36;--card:#16191e;--card2:#22262d;--act:#ff6450;--on-act:#1a0a07;--on-m:#0c0e12;--lf:#ff70b8;--lf-t:#36172b;--qn:#9aa5ff;--qn-t:#1c2150;--ms:#46d89d;--ms-t:#112f24;--pass:#c6ccd6;--pass-t:#252931;--warn:#ffb36d;--warn-t:#372413;--bad:#ff8173;--bad-t:#3a1714;--sh:0 1px 2px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+[tabindex="-1"]:focus{outline:none}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+body.travado{overflow:hidden}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:34px;font-weight:800}h2{font-size:21px;font-weight:700}h3{font-size:17px;font-weight:700}
+p{margin:0}a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.m-lotofacil{--m:var(--lf);--mt:var(--lf-t)}.m-quina{--m:var(--qn);--mt:var(--qn-t)}.m-megasena{--m:var(--ms);--mt:var(--ms-t)}
+.mini{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="brilho" cx="32%" cy="28%" r="78%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></radialGradient></defs></svg>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.marca{display:flex;align-items:center;gap:9px;text-decoration:none;font:800 19px/1 Archivo,sans-serif;letter-spacing:-.01em;margin-right:auto;white-space:nowrap}
+.marca svg{width:30px;height:30px;flex:none}
+.demo{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--warn-t);color:var(--warn);white-space:nowrap}
+.ico{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);font:700 19px/1 Archivo,sans-serif;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.faixa{max-width:760px;margin:0 auto;padding:8px 16px 10px;font-size:14px;color:var(--bad);display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.lnk{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;color:inherit;font-weight:600}
+</style>
+<header class="top">
+  <div class="top-in">
+    <a class="marca" href="#hoje" aria-label="Jogo ou Passo?, ir para Hoje"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--act)"/><circle cx="16" cy="16" r="15" fill="url(#brilho)"/><path d="M12.4 12.6a3.7 3.7 0 1 1 5.3 3.3c-1 .5-1.7 1.3-1.7 2.5v.7" fill="none" stroke="var(--on-act)" stroke-width="2.7" stroke-linecap="round"/><circle cx="16" cy="23.2" r="1.7" fill="var(--on-act)"/></svg><span>Jogo ou Passo?</span></a>
+    <span class="demo" title="Concursos, preços, horários e resultados simulados">Demonstração</span>
+    <button class="ico" data-a="ajuda" aria-label="Como usar esta tela">?</button>
+  </div>
+  <div class="faixa" id="faixa" hidden></div>
+</header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+.view{display:grid;gap:16px}
+.tt{display:grid;gap:4px}.sub{color:var(--mut);font-size:15px}
+.bloco{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px}
+.bloco-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.3;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--mut);width:max-content;max-width:100%}
+.chip.ok{background:var(--ms-t);color:var(--ms)}.chip.warn{background:var(--warn-t);color:var(--warn)}.chip.bad{background:var(--bad-t);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer;text-align:center;line-height:1.25}
+.btn:active{transform:translateY(1px)}
+.btn-1{background:var(--act);border-color:var(--act);color:var(--on-act)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.perigo{color:var(--bad)}
+.w100{width:100%}
+.acoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.alerta{padding:10px 12px;border-radius:12px;background:var(--bad-t);color:var(--bad);font-size:15px}
+.lista-c{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lc{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.lc .dot{width:12px;height:12px;margin-top:6px;border-radius:50%;background:var(--m);flex:none}
+.lc-n{flex:1;display:grid;gap:3px}.lc-n b .num{font-weight:500;color:var(--mut)}.lc-n>span{font-size:14px;color:var(--mut)}
+.lc-v{display:grid;text-align:right;gap:1px}.lc-v b,.lc-v span{white-space:nowrap}.lc-v span{font-size:13px;color:var(--mut)}
+.lc-off{opacity:.75;cursor:default}
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sd{display:grid;justify-items:center;gap:2px;padding:8px 0 7px;border-radius:12px;background:var(--bg);border:2px solid transparent;font-size:13px;color:var(--mut)}
+.sd b{font:700 17px/1 Archivo,sans-serif;color:var(--ink)}
+.sd.sel{border-color:var(--act)}.sd.jog{background:var(--act);color:var(--on-act)}.sd.jog b{color:var(--on-act)}
+.sd.hj span{font-weight:700;color:var(--ink)}.sd.jog.hj span{color:var(--on-act)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.meds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.med{display:grid;gap:6px}.med-t{display:flex;justify-content:space-between;gap:8px;font-size:14px}.med-t span{color:var(--mut)}.med-t b{white-space:nowrap}
+.med-b{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.med-b i{display:block;height:100%;background:var(--act);border-radius:99px}
+</style>
+
+<style>
+.cta{background:var(--act);color:var(--on-act);border-radius:24px;padding:22px 20px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 10px;box-shadow:var(--sh)}
+.cta-txt{display:grid;gap:8px}.cta h2{font-size:clamp(34px,9vw,44px);font-weight:800}
+.cta p{font-size:16px;max-width:36ch}
+.cta-bolas{width:104px;height:96px;align-self:start}
+.btn-dec{grid-column:1/-1;height:64px;border:0;border-radius:18px;background:var(--on-act);color:var(--act);font:800 23px/1 Archivo,sans-serif;letter-spacing:-.01em;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn-dec:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.cta-nota{grid-column:1/-1;font-size:14px}
+@media(max-width:370px){.cta-bolas{display:none}.cta{grid-template-columns:1fr}}
+.veredito{background:var(--bg);border:2px solid var(--m);border-radius:24px;padding:18px;display:grid;gap:14px;box-shadow:var(--sh)}
+.t-passo,.t-semsorteio{--m:var(--pass);--mt:var(--pass-t)}.t-naosei{--m:var(--warn);--mt:var(--warn-t)}
+.v-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.v-rot{font-weight:700;color:var(--m)}
+.v-palavra{font:800 clamp(66px,20vw,108px)/.88 Archivo,sans-serif;letter-spacing:-.045em;color:var(--m);animation:carimbo .3s ease-out}
+@keyframes carimbo{from{transform:scale(1.14);opacity:0}to{transform:none;opacity:1}}
+.v-plano,.v-frase{font-size:17px}.v-motivo,.v-saldo{color:var(--mut);font-size:15px}
+.v-chance{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.pontos{display:grid;grid-template-columns:repeat(10,12px);gap:4px}
+.pontos i{width:12px;height:12px;border-radius:50%;background:var(--card2)}.pontos i.on{background:var(--m)}
+.v-num{margin:0;display:grid;gap:8px}
+.v-num div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.v-num dt{color:var(--mut);font-size:14px}.v-num dd{margin:0;font:700 19px/1.2 Archivo,sans-serif;white-space:nowrap}
+@media(max-width:420px){.v-chance{grid-template-columns:1fr}.pontos{grid-template-columns:repeat(10,minmax(0,1fr));max-width:250px}.pontos i{width:auto;height:auto;aspect-ratio:1}}
+.jogos{display:grid;gap:8px}
+.bilhete,.bil{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--mt)}
+.b-rot{font-size:14px;font-weight:700;color:var(--m)}
+.bolas{display:flex;flex-wrap:wrap;gap:6px}
+.bola{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--m);color:var(--on-m);font:700 16px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.22)}
+.m-lotofacil .bola{width:34px;height:34px;font-size:15px}
+.bola.erro,.bola.neutra{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.bola.erro{color:var(--mut)}
+.bolas-p .bola{width:30px;height:30px;font-size:13px}
+.ok-reg{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--ms-t);color:var(--ms);font-weight:600}
+.ok-reg a{margin-left:auto;white-space:nowrap}
+details.dt{border-top:1px solid var(--line);padding-top:4px}
+details.dt summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px}
+details.dt summary::-webkit-details-marker{display:none}
+details.dt summary::after{content:'+';font:700 24px/1 Archivo,sans-serif;color:var(--mut)}
+details.dt[open] summary::after{content:'−'}
+.dt-c{display:grid;gap:10px;padding-bottom:8px;font-size:15px}
+.dt-c ul,.lista-s{margin:0;padding-left:18px;display:grid;gap:8px}
+.lista-s{list-style:none;padding:0}.lista-s li{padding:10px 12px;border-radius:12px;background:var(--card)}
+.prox{display:grid;gap:2px;padding:12px 14px;border-radius:14px;background:var(--mt);border-left:6px solid var(--m)}
+.jr{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--card);font-size:15px}
+.msg-dia{display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--card)}
+.msg-rot{font-size:14px;font-weight:700;color:var(--m)}
+.msgs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.msg-l{display:flex;gap:12px;align-items:flex-start}
+.msg-l p{font-size:16px;line-height:1.45}
+.msg-g p{font-size:18px}
+.msg-tipo{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:2px}
+button.bola{border:0;padding:0;cursor:pointer}
+</style>
+
+<style>
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card2);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:600;font-size:15px;cursor:pointer;color:var(--mut);padding:6px 4px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.lot{display:grid;grid-template-columns:8px minmax(0,1fr);border-radius:18px;overflow:hidden;background:var(--card)}
+.lot-faixa{background:var(--m)}.lot-c{padding:16px;display:grid;gap:10px}
+.lot-t{display:flex;justify-content:space-between;align-items:center;gap:10px}.lot-t h2{color:var(--m)}
+.lot-n,.resumo{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.lot-n div,.resumo div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.lot-n dt,.resumo dt{font-size:13px;color:var(--mut)}.lot-n dd,.resumo dd{margin:0;font:700 18px/1.25 Archivo,sans-serif;white-space:nowrap}
+.res-liq{grid-column:1/-1}
+.cat{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cat li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.cat li div{display:grid}.cat li span:not(.chip){font-size:14px;color:var(--mut)}
+.volante{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px}
+.cel{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;border:0;padding:0;background:var(--bg);font:700 14px/1 Archivo,sans-serif;cursor:pointer;color:var(--ink);font-variant-numeric:tabular-nums}
+.cel.a1{background:var(--mt);color:var(--m)}.cel.a2{background:var(--m);color:var(--on-m)}.cel.b1{background:var(--pass-t);color:var(--mut)}.cel.b2{background:var(--pass);color:var(--bg)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.legenda i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:5px;aspect-ratio:auto}
+.fatos{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15px}
+.lab{display:grid;gap:8px}
+.lab-l{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--bg)}
+.lab-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.trilho{position:relative;height:22px;border-radius:99px;background:var(--card2);margin:0 8px}
+.faixa-n{position:absolute;top:0;bottom:0;background:var(--ms-t);border-radius:99px}
+.linha-mu{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);opacity:.55}
+.marca-o{position:absolute;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--m);border:2px solid var(--bg)}
+.atr,.teim{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.atr li,.teim li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.atr li>span:last-child,.teim li>div{display:grid;gap:2px;flex:1}
+.teim li{justify-content:space-between}
+.rec{padding:12px 14px;border-radius:14px;background:var(--bg);border-left:5px solid var(--act)}
+.verdade{background:var(--ink);color:var(--bg)}.verdade b{color:inherit}
+.linha-in{display:flex;gap:8px}.linha-in .inp{flex:1}
+.pop-r{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--bg)}.pop-r ul{margin:0;padding-left:18px}
+.scroll{overflow-x:auto}
+.tab-n{width:100%;border-collapse:collapse;font-size:15px}
+.tab-n th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tab-n td{padding:8px;border-bottom:1px solid var(--line)}.tab-n td:not(:first-child),.tab-n th:not(:first-child){text-align:right;white-space:nowrap}
+.aposta{display:grid;gap:10px;padding:14px;border-radius:18px;background:var(--card);border-left:6px solid var(--m)}
+.ap-t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.ap-t>div{display:grid}
+.conc{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.conc-t{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.lista-r{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lr{width:100%;display:grid;gap:8px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.lr-t{display:flex;justify-content:space-between;gap:10px}
+.vazio{text-align:left}
+.exemplo{opacity:.92}
+</style>
+
+<style>
+.campo{display:grid;gap:6px}
+.campo label,.rot{font-weight:600;font-size:15px}
+.inp{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px;width:100%}
+.area{min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace}
+.dinheiro{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding-left:12px}
+.dinheiro span{color:var(--mut);font-weight:600}.dinheiro input{border:0;background:transparent;min-height:46px;padding:8px 10px;font-size:16px;width:100%;outline-offset:0}
+.grade2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opcoes{display:grid;gap:8px}
+.opc{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer}
+.opc input{margin:2px 0 0;width:22px;height:22px;flex:none;accent-color:var(--act)}
+.opc b{display:block}.opc span span{display:block;font-size:14px;color:var(--mut)}
+.chave{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.chave>span:first-child{display:grid;gap:2px}
+.sw-in{position:absolute;opacity:0;width:1px;height:1px}
+.sw{width:52px;height:32px;flex:none;border-radius:99px;background:var(--card2);position:relative;transition:background .15s;box-shadow:inset 0 0 0 1px var(--line)}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.sw-in:checked+.sw{background:var(--act);box-shadow:none}.sw-in:checked+.sw::after{transform:translateX(20px)}
+.sw-in:focus-visible+.sw{outline:3px solid var(--act);outline-offset:2px}
+.sw-in:disabled+.sw{opacity:.4}
+.chave-mini{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);cursor:pointer;position:relative}
+.passo-n{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;background:var(--bg)}
+.passo-n button{width:52px;height:48px;border:0;background:var(--card2);font:700 22px/1 Archivo,sans-serif;cursor:pointer;color:var(--ink)}
+.passo-n output{min-width:58px;text-align:center;font:700 20px/1 Archivo,sans-serif}
+input[type=range]{width:100%;accent-color:var(--act);height:32px}
+.passos{margin:0;padding-left:20px;display:grid;gap:10px}
+.up-out{display:grid;gap:8px}
+</style>
+
+<main id="app">
+  <section class="view" id="v-hoje" aria-label="Hoje"></section>
+  <section class="view" id="v-loterias" aria-label="Loterias" hidden></section>
+  <section class="view" id="v-ciencia" aria-label="Ciência" hidden></section>
+  <section class="view" id="v-historico" aria-label="Histórico" hidden></section>
+  <section class="view" id="v-ajustes" aria-label="Ajustes" hidden></section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tab{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;padding:6px 2px;font-size:13px;font-weight:600;color:var(--mut);text-decoration:none}
+.tab svg{width:24px;height:24px}
+.tab[aria-current=page]{color:var(--act)}
+.sheet-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(8,10,14,.5)}
+.sheet{position:relative;width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:8px 18px calc(22px + env(safe-area-inset-bottom));animation:sobe .22s ease-out;overscroll-behavior:contain}
+@keyframes sobe{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.puxador{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 2px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-8px;background:var(--bg);padding:10px 0;z-index:1}
+.sheet-b{display:grid;gap:14px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.22s;z-index:70;width:max-content;max-width:min(92vw,480px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tour{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+.tour-rolo{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+.tour-rolo::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;scroll-snap-align:start;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 22px 18px}
+.slide-in{max-width:540px;margin:0 auto;display:grid;gap:16px;width:100%}
+.slide svg{width:100%;height:auto;max-height:230px;color:var(--ink)}
+.slide h2{font-size:clamp(30px,8vw,40px);font-weight:800}
+.slide-p{font-size:17px}
+.tour-pe{display:flex;align-items:center;gap:10px;padding:12px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);width:100%;max-width:760px;margin:0 auto}
+.pts{display:flex;gap:6px;margin-right:auto}.pts i{width:8px;height:8px;border-radius:9px;background:var(--line);transition:width .2s}.pts i.on{background:var(--act);width:24px}
+.sv-n{font:800 30px Archivo,sans-serif;fill:var(--on-m)}.sv-s{font:800 17px Archivo,sans-serif;fill:var(--on-m)}.sv-q{font:800 70px Archivo,sans-serif;fill:var(--on-act)}
+.sv-big{font:800 40px Archivo,sans-serif;fill:var(--lf)}.sv-btn{font:700 14px Inter,sans-serif;fill:var(--on-act)}
+</style>
+<nav class="tabs" aria-label="Seções do app"><div class="tabs-in">
+  <a class="tab" href="#hoje" data-tab="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2" fill="currentColor"/></svg>Hoje</a>
+  <a class="tab" href="#loterias" data-tab="loterias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16a1 1 0 0 1 1 1v3a2 2 0 0 0 0 4v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a2 2 0 0 0 0-4V7a1 1 0 0 1 1-1z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/></svg>Loterias</a>
+  <a class="tab" href="#ciencia" data-tab="ciencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.4 9.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.4 15h9.2"/></svg>Ciência</a>
+  <a class="tab" href="#historico" data-tab="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.5V12l3 2"/></svg>Histórico</a>
+  <a class="tab" href="#ajustes" data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Ajustes</a>
+</div></nav>
+
+<div class="sheet-wrap" id="sheet" hidden><div class="sheet-bg" data-a="fechar"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" id="sheet-c"></div></div>
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-label="Tutorial do Jogo ou Passo?"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Jogo ou Passo? · motor (funções puras, testáveis em Node) ===== */
+const J=(()=>{
+'use strict';
+const MODS={
+  lotofacil:{id:'lotofacil',nome:'Lotofácil',N:25,b:15,d:15,faixas:[11,12,13,14,15],principal:15,preco:350,dias:[1,2,3,4,5,6],teim:[3,6,12,18,24],cols:5,
+    fixos:{11:700,12:1400,13:3500},faixaNome:{15:'15 acertos',14:'14 acertos',13:'13 acertos',12:'12 acertos',11:'11 acertos'},
+    pagina:'https://loterias.caixa.gov.br/Paginas/Lotofacil.aspx',ref:['2026-12-04',3846],est:180000000,apostas:3200000,quentesK:15},
+  quina:{id:'quina',nome:'Quina',N:80,b:5,d:5,faixas:[2,3,4,5],principal:5,preco:300,dias:[1,2,3,4,5,6],teim:[3,6,12,18,24],cols:10,fixos:{},
+    faixaNome:{5:'Quina (5)',4:'Quadra (4)',3:'Terno (3)',2:'Duque (2)'},pagina:'https://loterias.caixa.gov.br/Paginas/quina.aspx',ref:['2026-12-04',7190],est:650000000,apostas:2400000,quentesK:10},
+  megasena:{id:'megasena',nome:'Mega-Sena',N:60,b:6,d:6,faixas:[4,5,6],principal:6,preco:600,dias:[2,4,6],teim:[2,4,8,12],cols:10,fixos:{},
+    faixaNome:{6:'Sena (6)',5:'Quina (5)',4:'Quadra (4)'},pagina:'https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx',ref:['2026-12-05',3089],est:4500000000,apostas:3800000,quentesK:10}
+};
+const ORDEM=['lotofacil','quina','megasena'];
+const FIM=20*60, SORTEIO=21*60, RESULTADO=21*60+20;
+const RATEIO={lotofacil:{14:[120000,260000]},quina:{2:[300,600],3:[8000,16000],4:[600000,1200000]},megasena:{4:[80000,160000],5:[3500000,8000000]}};
+const VICIO={lotofacil:[3,11,19,22],quina:[8,17,29,44,61,73],megasena:[7,13,23,36,42,51]};
+const FATOR={lotofacil:1.3,quina:1.45,megasena:1.45};
+
+/* ---------- combinatória exata (BigInt) ---------- */
+const memo=new Map();
+function C(n,k){if(k<0||n<0||k>n)return 0n;k=Math.min(k,n-k);const key=n*1000+k;if(memo.has(key))return memo.get(key);let r=1n;for(let i=1;i<=k;i++)r=r*BigInt(n-k+i)/BigInt(i);memo.set(key,r);return r;}
+const frCmp=(a,b)=>{const x=a[0]*b[1],y=b[0]*a[1];return x<y?-1:x>y?1:0;};
+const frPct=a=>a[0]===0n?0:Number(a[0]*10000000000n/a[1])/1e8;
+const umEm=a=>a[0]===0n?null:Number((a[1]+a[0]/2n)/a[0]);
+const frComp=a=>[a[1]-a[0],a[1]];
+const frJ=a=>({n:a[0].toString(),d:a[1].toString(),pct:frPct(a),umEm:umEm(a)});
+function chance1(m,alvo){const set=alvo==='principal'?[m.principal]:m.faixas;let n=0n;for(const j of set)n+=C(m.b,j)*C(m.N-m.b,m.d-j);return[n,C(m.N,m.d)];}
+function distAcertos(m){const den=C(m.N,m.d),o=[];for(let j=0;j<=m.b;j++)o.push([C(m.b,j)*C(m.N-m.b,m.d-j),den]);return o;}
+function cobertura2(m,s,set){const{N,b,d}=m;let t=0n;
+  for(let c=0;c<=Math.min(s,d);c++)for(let a=0;a<=Math.min(b-s,d-c);a++)for(let e=0;e<=Math.min(b-s,d-c-a);e++){
+    const f=d-c-a-e;if(f<0||f>N-2*b+s)continue;if(set.has(c+a)||set.has(c+e))t+=C(s,c)*C(b-s,a)*C(b-s,e)*C(N-2*b+s,f);}
+  return t;}
+const memoPar={};
+function melhorPar(m,alvo){const k=m.id+'|'+alvo;if(memoPar[k])return memoPar[k];
+  const q=new Set(m.faixas),p=new Set([m.principal]),den=C(m.N,m.d);let best=null;
+  for(let s=Math.max(0,2*m.b-m.N);s<m.b;s++){const cq=cobertura2(m,s,q),cp=cobertura2(m,s,p);const key=alvo==='principal'?[cp,cq]:[cq,cp];
+    if(!best||key[0]>best.key[0]||(key[0]===best.key[0]&&key[1]>best.key[1]))best={s:[s],key,cq,cp};
+    else if(key[0]===best.key[0]&&key[1]===best.key[1])best.s.push(s);}
+  return memoPar[k]={s:best.s,qualquer:[best.cq,den],principal:[best.cp,den]};}
+function chancePlano(m,n,alvo){if(n===1)return{pq:chance1(m,'qualquer'),pp:chance1(m,'principal'),s:null};const mp=melhorPar(m,alvo);return{pq:mp.qualquer,pp:mp.principal,s:mp.s};}
+
+/* ---------- formatação ---------- */
+const nf=(x,dec)=>x.toLocaleString('pt-BR',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});
+const brl=c=>(c<0?'−':'')+'R$ '+nf(Math.abs(c)/100,2);
+function brlCurto(c){const r=c/100;if(r>=1e9)return'R$ '+(r/1e9).toLocaleString('pt-BR',{maximumFractionDigits:1})+' bi';if(r>=1e6)return'R$ '+(r/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi';if(r>=1e4)return'R$ '+nf(Math.round(r/1e3))+' mil';return brl(c);}
+function pctTxt(p){if(p>=1)return nf(p,2)+'%';if(p>=0.01)return nf(p,3)+'%';return nf(p,4)+'%';}
+function chanceTxt(f){const p=typeof f.pct==='number'?f.pct:frPct(f);const u=typeof f.pct==='number'?f.umEm:umEm(f);if(p>=1)return nf(p,2)+'%';return u?'1 em '+nf(u):'0%';}
+const dz2=x=>String(x).padStart(2,'0');
+
+/* ---------- números aleatórios ---------- */
+function mulberry(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function hash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rngSemente(seed){const r=mulberry(seed);const f=()=>r();f.int=n=>Math.floor(r()*n);return f;}
+function rngCripto(){const buf=new Uint32Array(64);let i=64;const n32=()=>{if(i>=64){crypto.getRandomValues(buf);i=0;}return buf[i++];};
+  const f=()=>(n32()+0.5)/4294967296;f.int=n=>{const lim=Math.floor(4294967296/n)*n;let x;do{x=n32();}while(x>=lim);return x%n;};return f;}
+function embaralhar(a,rng){for(let i=a.length-1;i>0;i--){const j=rng.int(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function ordem(N,rng,pesos){const v=[];for(let i=1;i<=N;i++)v.push(i);if(!pesos)return embaralhar(v,rng);
+  return v.map(x=>[x,Math.pow(Math.max(rng(),1e-12),1/pesos[x])]).sort((a,b)=>b[1]-a[1]).map(p=>p[0]);}
+const asc=(a,b)=>a-b;
+
+/* ---------- datas (dias inteiros, sem fuso) ---------- */
+const DIA=864e5;
+const dn=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/DIA);
+function ymd(n){const t=new Date(n*DIA);return[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()];}
+const dow=n=>((n%7)+11)%7;
+const segunda=n=>n-((dow(n)+6)%7);
+const isoDia=n=>{const[y,m,d]=ymd(n);return y+'-'+dz2(m)+'-'+dz2(d);};
+const deIso=s=>{const[y,m,d]=s.split('-').map(Number);return dn(y,m,d);};
+const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const SEMC=['dom','seg','ter','qua','qui','sex','sáb'];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function dataLonga(n){const[y,m,d]=ymd(n);return SEM[dow(n)]+', '+d+' de '+MES[m-1];}
+function dataCurta(n){const[y,m,d]=ymd(n);return dz2(d)+'/'+dz2(m)+'/'+y;}
+const hhmm=min=>dz2(Math.floor(min/60))+'h'+(min%60?dz2(min%60):'');
+function agoraBR(ms){const f=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const p={};for(const x of f.formatToParts(new Date(ms)))p[x.type]=x.value;const h=(+p.hour)%24;return{dia:dn(+p.year,+p.month,+p.day),min:h*60+(+p.minute),ms};}
+
+/* ---------- calendário e dados simulados ---------- */
+const ehSorteio=(m,n)=>m.dias.includes(dow(n));
+function concursoNoDia(m,n){if(!ehSorteio(m,n))return null;const r=deIso(m.ref[0]);let c=m.ref[1];
+  if(n>=r){for(let x=r+1;x<=n;x++)if(ehSorteio(m,x))c++;}else{let k=0;for(let x=n;x<r;x++)if(ehSorteio(m,x))k++;c-=k;}return c;}
+function diaDoConcurso(m,num){let x=deIso(m.ref[0]),c=m.ref[1];if(num>=c){while(c<num){x++;if(ehSorteio(m,x))c++;}return x;}while(c>num){x--;if(ehSorteio(m,x))c--;}return x;}
+function sorteiosDesde(m,n,q){const o=[];for(let x=n;o.length<q&&x<n+800;x++)if(ehSorteio(m,x))o.push(x);return o;}
+function ultimoConcurso(m,ag){let x=ag.dia;if(ehSorteio(m,x)&&ag.min>=RESULTADO)return concursoNoDia(m,x);x--;while(!ehSorteio(m,x))x--;return concursoNoDia(m,x);}
+function resultadoDisponivel(m,num,ag){const d=diaDoConcurso(m,num);return d<ag.dia||(d===ag.dia&&ag.min>=RESULTADO);}
+function pesosVicio(m){const p=new Array(m.N+1).fill(1);for(const x of VICIO[m.id])p[x]=FATOR[m.id];return p;}
+function sorteioSim(m,num,viciado){const r=rngSemente(hash(m.id+'|'+num+(viciado?'|v':'')));return ordem(m.N,r,viciado?pesosVicio(m):null).slice(0,m.d).sort(asc);}
+function estimativaSim(m,num){const r=rngSemente(hash('e|'+m.id+'|'+num));return Math.round(m.est*(0.7+0.9*r())/10000000)*10000000;}
+function poisson(l,r){if(l>50){const u=Math.max(r(),1e-12),v=r();const z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);return Math.max(0,Math.round(l+Math.sqrt(l)*z));}
+  const L=Math.exp(-l);let k=0,p=1;do{k++;p*=r();}while(p>L);return k-1;}
+function premiacaoSim(m,num){const r=rngSemente(hash('p|'+m.id+'|'+num));const ap=Math.round(m.apostas*(0.8+0.4*r()));const den=Number(C(m.N,m.d));const linhas=[];
+  for(const j of m.faixas.slice().reverse()){const p=Number(C(m.b,j)*C(m.N-m.b,m.d-j))/den;const g=poisson(ap*p,r);let v=null;
+    if(m.fixos[j])v=m.fixos[j];else if(j===m.principal)v=g>0?Math.round(estimativaSim(m,num)/g):null;else{const[a,b]=RATEIO[m.id][j];v=Math.round((a+(b-a)*r())/100)*100;}
+    linhas.push({j,nome:m.faixaNome[j],g,v});}
+  return{apostas:ap,linhas,acumulou:linhas[0].g===0};}
+function historicoSim(m,ultimo,H,viciado){const out=[];let x=diaDoConcurso(m,ultimo);let num=ultimo;
+  while(out.length<H){if(ehSorteio(m,x)){out.push({num,dia:x,dz:sorteioSim(m,num,viciado)});num--;}x--;}
+  return out.reverse();}
+
+/* ---------- estatística ---------- */
+function lgamma(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5)return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function gammaQ(a,x){if(x<=0)return 1;const lg=-x+a*Math.log(x)-lgamma(a);
+  if(x<a+1){let ap=a,s=1/a,d=s;for(let n=0;n<1000;n++){ap++;d*=x/ap;s+=d;if(Math.abs(d)<Math.abs(s)*1e-15)break;}return Math.max(0,1-s*Math.exp(lg));}
+  let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<1000;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-15)break;}
+  return Math.min(1,Math.exp(lg)*h);}
+const pQui2=(x,df)=>gammaQ(df/2,x/2);
+function corr(a,b){const n=a.length;let ma=0,mb=0;for(let i=0;i<n;i++){ma+=a[i];mb+=b[i];}ma/=n;mb/=n;let sab=0,sa=0,sb=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;sab+=x*y;sa+=x*x;sb+=y*y;}return sa&&sb?sab/Math.sqrt(sa*sb):0;}
+function contagens(m,h){const c=new Array(m.N+1).fill(0);for(const r of h)for(const x of r.dz)c[x]++;return c;}
+function qui(m,h){const T=h.length,E=T*m.d/m.N,c=contagens(m,h);let S=0;for(let i=1;i<=m.N;i++)S+=(c[i]-E)**2/E;const X=S*(m.N-1)/(m.N-m.d);return{T,E,c,X,p:pQui2(X,m.N-1)};}
+function testeJustica(m,h){const t=qui(m,h),k=Math.floor(h.length/2),a=qui(m,h.slice(0,k)),b=qui(m,h.slice(k));
+  const p=m.d/m.N,sd=Math.sqrt(t.T*p*(1-p)),z=[0];let fora=0;for(let i=1;i<=m.N;i++){z[i]=(t.c[i]-t.E)/sd;if(Math.abs(z[i])>1.96)fora++;}
+  const da=[],db=[];for(let i=1;i<=m.N;i++){da.push(a.c[i]-a.E);db.push(b.c[i]-b.E);}
+  const r=corr(da,db),tt=r*Math.sqrt((m.N-2)/Math.max(1e-9,1-r*r));
+  const confirmado=t.p<0.001&&a.p<0.05&&b.p<0.05&&tt>2.4;
+  let pesos=null;if(confirmado){pesos=new Array(m.N+1).fill(1);for(let i=1;i<=m.N;i++)pesos[i]=Math.max(0.2,(t.c[i]+1)/(t.E+1));}
+  return{T:t.T,E:t.E,sd,c:t.c,z,fora,foraEsp:0.05*m.N,X:t.X,df:m.N-1,p:t.p,pA:a.p,pB:b.p,r,confirmado,suspeito:!confirmado&&t.p<0.01,pesos};}
+function testeMemoria(m,h){const k=m.d,obs=new Array(k+1).fill(0);let n=0,soma=0;
+  for(let i=1;i<h.length;i++){const pv=new Set(h[i-1].dz);let r=0;for(const x of h[i].dz)if(pv.has(x))r++;obs[r]++;n++;soma+=r;}
+  const den=Number(C(m.N,k)),esp=[];for(let r=0;r<=k;r++)esp[r]=n*Number(C(k,r)*C(m.N-k,k-r))/den;
+  const bins=[];let o=0,e=0;for(let r=0;r<=k;r++){o+=obs[r];e+=esp[r];if(e>=5){bins.push([o,e]);o=0;e=0;}}
+  if(e>0||o>0){if(bins.length)bins[bins.length-1]=[bins[bins.length-1][0]+o,bins[bins.length-1][1]+e];else bins.push([o,e]);}
+  let X=0;for(const[a,b]of bins)X+=(a-b)**2/b;const df=Math.max(1,bins.length-1);
+  return{n,media:soma/n,mediaEsp:k*k/m.N,obs,esp,X,df,p:pQui2(X,df)};}
+function atrasos(m,h){const u=new Array(m.N+1).fill(-1);h.forEach((r,i)=>{for(const x of r.dz)u[x]=i;});const T=h.length,q=1-m.d/m.N,o=[];
+  for(let x=1;x<=m.N;x++){const a=u[x]<0?T:T-1-u[x];o.push({x,a,p:Math.pow(q,a),esp:m.N*Math.pow(q,a)});}
+  return o.sort((a,b)=>b.a-a.a||a.x-b.x);}
+const ESTRAT={aleatorio:'Surpresinha (ao acaso)',quentes:'Os que mais saíram',frios:'Os que menos saíram',atrasados:'Os mais atrasados',repetir:'Repetir o último resultado',formula:'Fórmula popular (9 repetidas, 7 ou 8 ímpares)'};
+function laboratorio(m,h,W,seed){const T=h.length,L=Math.min(100,Math.floor(T/3));W=Math.min(W,T-L);if(W<30)return null;const rng=rngSemente(seed||12345);
+  const ids=['aleatorio','quentes','frios','atrasados','repetir'];if(m.id==='lotofacil')ids.push('formula');
+  const R={};for(const id of ids)R[id]={id,nome:ESTRAT[id],soma:0,premios:0};
+  const cnt=new Array(m.N+1).fill(0),ult=new Array(m.N+1).fill(-1);const t0=T-W;
+  for(let i=t0-L;i<t0;i++)for(const x of h[i].dz)cnt[x]++;for(let i=0;i<t0;i++)for(const x of h[i].dz)ult[x]=i;
+  const nums=[];for(let i=1;i<=m.N;i++)nums.push(i);const fx=new Set(m.faixas);
+  for(let t=t0;t<T;t++){const alvo=new Set(h[t].dz);const tie={};for(const x of nums)tie[x]=rng();
+    const pick={};
+    pick.aleatorio=embaralhar(nums.slice(),rng).slice(0,m.b);
+    pick.quentes=nums.slice().sort((a,b)=>cnt[b]-cnt[a]||tie[a]-tie[b]).slice(0,m.b);
+    pick.frios=nums.slice().sort((a,b)=>cnt[a]-cnt[b]||tie[a]-tie[b]).slice(0,m.b);
+    pick.atrasados=nums.slice().sort((a,b)=>ult[a]-ult[b]||tie[a]-tie[b]).slice(0,m.b);
+    pick.repetir=h[t-1].dz.slice(0,m.b);
+    if(R.formula){const ul=h[t-1].dz,out=nums.filter(x=>!ul.includes(x));let tk=null;
+      for(let k=0;k<80&&!tk;k++){const c=embaralhar(ul.slice(),rng).slice(0,9).concat(embaralhar(out.slice(),rng).slice(0,6));const im=c.filter(x=>x%2).length;if(im===7||im===8)tk=c;}
+      pick.formula=tk||embaralhar(ul.slice(),rng).slice(0,9).concat(embaralhar(out.slice(),rng).slice(0,6));}
+    for(const id of ids){let a=0;for(const x of pick[id])if(alvo.has(x))a++;R[id].soma+=a;if(fx.has(a))R[id].premios++;}
+    for(const x of h[t].dz){cnt[x]++;ult[x]=t;}for(const x of h[t-L].dz)cnt[x]--;}
+  const mu=m.b*m.d/m.N,sig=Math.sqrt(m.b*m.d*(m.N-m.b)*(m.N-m.d)/(m.N*m.N*(m.N-1))),se=sig/Math.sqrt(W),pq=frPct(chance1(m,'qualquer'));
+  const lista=ids.map(id=>{const o=R[id],media=o.soma/W,z=(media-mu)/se;return{...o,media,z,taxa:100*o.premios/W,veredito:Math.abs(z)<=2.576?'acaso':z>0?'acima':'abaixo'};});
+  return{W,L,mu,se,pq,lista,de:h[t0].num,ate:h[T-1].num};}
+
+/* ---------- popularidade (dividir menos o prêmio) ---------- */
+function contextoPop(m,h){if(!h||!h.length)return{ultimo:new Set(),quentes:new Set()};const ult=new Set(h[h.length-1].dz);
+  const c=contagens(m,h.slice(-100)),q=[];for(let i=1;i<=m.N;i++)q.push(i);q.sort((a,b)=>c[b]-c[a]||a-b);return{ultimo:ult,quentes:new Set(q.slice(0,m.quentesK))};}
+function popularidade(m,tk,ctx){let sc=0;const f=[];const t=tk.slice().sort(asc),lf=m.id==='lotofacil';
+  if(!lf){const a31=t.filter(x=>x<=31).length,e31=m.b*31/m.N;if(a31-e31>0.6){sc+=0.45*(a31-e31);f.push(a31===m.b?'todos os números até 31 (parecem datas)':'muitos números até 31 (parecem datas)');}
+    const a12=t.filter(x=>x<=12).length,e12=m.b*12/m.N;if(a12-e12>1.2){sc+=0.3*(a12-e12);f.push('vários números até 12 (parecem meses)');}}
+  let run=1,mr=1;for(let i=1;i<t.length;i++){if(t[i]===t[i-1]+1){run++;if(run>mr)mr=run;}else run=1;}
+  const lr=lf?7:3;if(mr>=lr){sc+=0.7*(mr-lr+1);f.push(mr+' números seguidos');}
+  if(!lf){const st=t[1]-t[0];if(t.every((x,i)=>i===0||x-t[i-1]===st)){sc+=2.5;f.push('todos com o mesmo intervalo');}
+    const fin={};for(const x of t)fin[x%10]=(fin[x%10]||0)+1;const mf=Math.max(...Object.values(fin));if(mf>=3){sc+=0.45*(mf-2);f.push(mf+' números com o mesmo final');}
+    const m5=t.filter(x=>x%5===0).length;if(m5>=3){sc+=0.4*(m5-2);f.push('vários múltiplos de 5');}}
+  const cols=m.cols,lin={},col={},dg1={},dg2={};for(const x of t){const r=Math.floor((x-1)/cols),c=(x-1)%cols;lin[r]=(lin[r]||0)+1;col[c]=(col[c]||0)+1;dg1[r-c]=(dg1[r-c]||0)+1;dg2[r+c]=(dg2[r+c]||0)+1;}
+  if(lf){const cl=Object.values(lin).filter(v=>v===5).length+Object.values(col).filter(v=>v===5).length;if(cl>=2){sc+=0.5*(cl-1);f.push(cl+' linhas ou colunas inteiras do volante');}}
+  else{const ml=Math.max(...Object.values(lin)),mc=Math.max(...Object.values(col)),md=Math.max(...Object.values(dg1),...Object.values(dg2));
+    if(ml>=4){sc+=0.7*(ml-3);f.push(ml+' números na mesma linha do volante');}if(mc>=3){sc+=0.6*(mc-2);f.push(mc+' números na mesma coluna do volante');}if(md>=3){sc+=0.6*(md-2);f.push('desenho em diagonal no volante');}}
+  if(ctx){let ov=0;for(const x of t)if(ctx.ultimo.has(x))ov++;const li=lf?11:2;if(ov>=li){sc+=0.6*(ov-li+1);f.push(ov+' números do último resultado');}
+    let oq=0;for(const x of t)if(ctx.quentes.has(x))oq++;const lq=lf?13:3;if(oq>=lq){sc+=0.4*(oq-lq+1);f.push('muitos dos "números quentes" dos rankings');}
+    if(lf){const im=t.filter(x=>x%2).length;if((ov===8||ov===9||ov===10)&&(im===7||im===8)){sc+=0.15;f.push('segue a "fórmula" mais usada (repetidas e ímpares)');}}}
+  return{score:sc,sinais:f,nivel:sc<0.5?'baixa':sc<1.5?'média':'alta'};}
+function gerarJogos(m,n,sSet,o){o=o||{};const rng=o.rng||rngCripto(),ctx=contextoPop(m,o.hist),A=o.amostras||400;let best=null;
+  for(let t=0;t<A;t++){const ord=ordem(m.N,rng,o.pesos||null);let jogos,s=null;
+    if(n===1)jogos=[ord.slice(0,m.b).sort(asc)];
+    else{s=sSet[rng.int(sSet.length)];const k=ord.slice(0,s),a=ord.slice(s,m.b),b=ord.slice(m.b,2*m.b-s);jogos=[k.concat(a).sort(asc),k.concat(b).sort(asc)];}
+    const pops=jogos.map(j=>popularidade(m,j,ctx)),sc=pops.reduce((x,p)=>x+p.score,0);
+    if(!best||sc<best.sc)best={jogos,pops,sc,s};if(sc===0&&t>=40)break;}
+  return{...best,amostras:A};}
+
+/* ---------- Teimosinha ---------- */
+function teimosinha(m,nJ){const pl=chancePlano(m,nJ,'qualquer');
+  return m.teim.map(N=>{const B=BigInt(N);const nq=[(pl.pq[1]-pl.pq[0])**B,pl.pq[1]**B],np=[(pl.pp[1]-pl.pp[0])**B,pl.pp[1]**B];
+    return{N,custo:N*nJ*m.preco,pq:frPct(frComp(nq)),pp:umEm(frComp(np))};});}
+function comparaMesmoDinheiro(m){const p1=chance1(m,'qualquer'),par=melhorPar(m,'qualquer').qualquer;const nao=[(p1[1]-p1[0])**2n,p1[1]**2n];return{doisJogos:frPct(par),teimosinha2:frPct(frComp(nao)),custo:2*m.preco};}
+
+/* ---------- limites e agenda ---------- */
+function custosPorDia(apostas){const mp=new Map();for(const a of apostas||[])for(const c of a.concursos||[])mp.set(c.dia,(mp.get(c.dia)||0)+a.custoConcurso);return mp;}
+function gastoDia(mp,dia){return mp.get(dia)||0;}
+function gastoMes(mp,dia){const[y,m]=ymd(dia);let s=0;for(const[d,v]of mp){const[y2,m2]=ymd(d);if(y2===y&&m2===m)s+=v;}return s;}
+function diasJogadosSemana(mp,dia){const s=segunda(dia),o=[];for(const[d,v]of mp)if(v>0&&d>=s&&d<s+7)o.push(d);return o.sort(asc);}
+function diasSorteados(pref,dia){if(pref.distribuicao!=='sortear')return null;const s=segunda(dia),ids=ORDEM.filter(id=>pref.mods[id]),cand=[];
+  for(let i=0;i<7;i++)if(ids.some(id=>ehSorteio(MODS[id],s+i)))cand.push(s+i);const k=Math.min(pref.diasSemana,cand.length);
+  return embaralhar(cand.slice(),rngSemente(hash((pref.sal||'x')+'|'+s))).slice(0,k).sort(asc);}
+
+/* ---------- concursos de hoje (situação dos dados) ---------- */
+function concursosDoDia(ag,cen){return ORDEM.map(id=>{const m=MODS[id],num=concursoNoDia(m,ag.dia);
+  if(num==null){const px=sorteiosDesde(m,ag.dia+1,1)[0];return{id,hoje:false,prox:{num:concursoNoDia(m,px),dia:px}};}
+  const c={id,hoje:true,num,dia:ag.dia,fim:FIM,sorteio:SORTEIO,preco:m.preco,est:estimativaSim(m,num),ok:true,motivo:''};
+  if(cen==='fonte-fora'){c.ok=false;c.fonte=false;c.motivo='Não consegui atualizar os dados da CAIXA agora.';}
+  else if(cen==='quina-sem-horario'&&id==='quina'){c.ok=false;c.fim=null;c.motivo='Ainda não consegui confirmar o horário de encerramento da Quina.';}
+  if(c.ok&&ag.min>=c.fim){c.ok=false;c.encerrado=true;c.motivo='As apostas para este concurso já encerraram às '+hhmm(c.fim)+'.';}
+  return c;});}
+
+/* ---------- a regra do botão "Decidir por mim" ---------- */
+function decidir(I){const P=I.prefs,ag=I.agora,mp=custosPorDia(I.apostas),M=k=>MODS[k];
+  const D={v:1,dia:ag.dia,criado:I.ms||Date.now(),tipo:'passo',titulo:'Hoje eu passaria',frase:'',motivo:'',calculo:[],alternativas:[],indisponiveis:[],plano:null,jogos:null};
+  const gd=gastoDia(mp,ag.dia),gm=gastoMes(mp,ag.dia),saldo=Math.max(0,Math.min(P.tetoDiario-gd,P.tetoMensal-gm));
+  D.saldo={dia:Math.max(0,P.tetoDiario-gd),mes:Math.max(0,P.tetoMensal-gm),usavel:saldo};
+  const fim=(tipo,titulo,frase,motivo)=>{D.tipo=tipo;D.titulo=titulo;D.frase=frase;D.motivo=motivo||'';return D;};
+  if(P.pausado)return fim('passo','Hoje eu passaria','Você pausou o app. Nenhuma sugestão até você retomar.','Pausa ativada em Ajustes.');
+  if(I.flags&&(I.flags.contas||I.flags.recuperar))return fim('passo','Hoje eu passaria',I.flags.contas?'Dinheiro de contas não entra em aposta. Hoje é dia de passar.':'Tentar recuperar o que perdeu costuma aumentar a perda. Hoje é dia de passar.','Regra de proteção: só dinheiro de lazer e nunca para recuperar perdas.');
+  if(gd>0)return fim('passo','Hoje eu passaria','Você já tem aposta registrada para hoje.','O app não sugere outra compra no mesmo dia. A conferência fica em Histórico.');
+  const hoje=I.concursos,comSorteio=hoje.filter(c=>c.hoje&&P.mods[c.id]);
+  if(!comSorteio.length){const pr=hoje.filter(c=>P.mods[c.id]).map(c=>c.hoje?{id:c.id,num:c.num,dia:c.dia}:{id:c.id,...c.prox}).sort((a,b)=>a.dia-b.dia)[0];D.proximo=pr;
+    return fim('semsorteio','Hoje não tem sorteio','Nenhuma das loterias que você acompanha sorteia hoje.',pr?'Próximo: '+M(pr.id).nome+' '+pr.num+', '+dataLonga(pr.dia)+'.':'');}
+  const jog=diasJogadosSemana(mp,ag.dia);
+  if(jog.length>=P.diasSemana&&!jog.includes(ag.dia))return fim('passo','Hoje eu passaria','Você já jogou '+jog.length+(jog.length>1?' dias':' dia')+' nesta semana, o máximo que você definiu.','Limite semanal: '+P.diasSemana+(P.diasSemana>1?' dias':' dia')+'. A semana vai de segunda a domingo.');
+  const sel=diasSorteados(P,ag.dia);D.sorteados=sel;
+  if(sel&&!sel.includes(ag.dia))return fim('passo','Hoje eu passaria','Hoje não é um dos seus dias de jogo desta semana.','Dias sorteados para esta semana: '+sel.map(d=>SEMC[dow(d)]).join(', ')+'. Sortear os dias evita gastar tudo no começo da semana.');
+  const minPreco=Math.min(...comSorteio.map(c=>c.preco));
+  if(saldo<minPreco)return fim('passo','Hoje eu passaria','O saldo que sobra hoje é '+brl(saldo)+' e o jogo mais barato custa '+brl(minPreco)+'.','Teto diário '+brl(P.tetoDiario)+' (gasto hoje '+brl(gd)+'); teto mensal '+brl(P.tetoMensal)+' (gasto no mês '+brl(gm)+').');
+  const cands=[];for(const c of comSorteio){if(!c.ok){D.indisponiveis.push({id:c.id,motivo:c.motivo});continue;}
+    if(P.objetivo==='principal'&&P.piso>0&&c.est<P.piso){D.alternativas.push({id:c.id,n:1,custo:c.preco,status:'fora',motivo:'Prêmio estimado '+brlCurto(c.est)+' abaixo do mínimo de '+brlCurto(P.piso)+'.'});continue;}
+    cands.push(c);}
+  if(!cands.length){if(D.indisponiveis.length===comSorteio.length){const enc=D.indisponiveis.every(x=>/encerraram/.test(x.motivo));
+      if(enc){const pr=hoje.filter(c=>P.mods[c.id]).map(c=>{const m=M(c.id),px=sorteiosDesde(m,ag.dia+1,1)[0];return{id:c.id,num:concursoNoDia(m,px),dia:px};}).sort((a,b)=>a.dia-b.dia)[0];D.proximo=pr;
+        return fim('passo','Hoje eu passaria','As apostas de hoje já encerraram.','Próximo concurso: '+M(pr.id).nome+' '+pr.num+', '+dataLonga(pr.dia)+'.');}
+      return fim('naosei','Ainda não sei',D.indisponiveis.map(x=>x.motivo).join(' '),'Dados insuficientes: sem informação confirmada, não sugiro gasto.');}
+    return fim('passo','Hoje eu passaria','Nenhum concurso de hoje atende ao prêmio mínimo que você definiu.','');}
+  const obj=P.objetivo==='principal'?'principal':'qualquer',planos=[];
+  for(const c of cands){const m=M(c.id);for(const n of(P.metaOn?[1,2]:[1])){const ch=chancePlano(m,n,obj);planos.push({id:c.id,num:c.num,n,custo:n*c.preco,pq:ch.pq,pp:ch.pp,s:ch.s,po:obj==='principal'?ch.pp:ch.pq,ordem:ORDEM.indexOf(c.id)});}}
+  const cabe=planos.filter(p=>p.custo<=saldo);let esc=null;const meta=[BigInt(Math.round(P.meta*100)),10000n];
+  if(!P.metaOn){esc=cabe.slice().sort((a,b)=>frCmp(b.po,a.po)||a.custo-b.custo||a.ordem-b.ordem)[0];}
+  else{const alc=cabe.filter(p=>frCmp(p.po,meta)>=0);esc=alc.sort((a,b)=>a.custo-b.custo||frCmp(b.po,a.po)||a.n-b.n||a.ordem-b.ordem)[0];
+    if(!esc){const melhor=cabe.slice().sort((a,b)=>frCmp(b.po,a.po))[0];const qtd=cabe.length?Math.max(...cabe.map(p=>p.n)):0;
+      for(const p of planos)D.alternativas.push(altDe(p,saldo,null,obj));
+      return fim('passo','Hoje eu passaria','Você definiu '+nf(P.meta,P.meta%1?1:0)+'% como chance mínima e '+(qtd===1?'só uma aposta cabe no limite':qtd?'só '+qtd+' apostas cabem no limite':'nenhum plano cabe no limite')+'.'+(melhor?' O melhor plano chega a '+pctTxt(frPct(melhor.po))+'.':''),'Para alcançar a meta seria preciso gastar mais do que o saldo de '+brl(saldo)+'.');}}
+  if(!esc)return fim('passo','Hoje eu passaria','Nenhum plano cabe no saldo de '+brl(saldo)+'.','');
+  for(const p of planos)if(p!==esc)D.alternativas.push(altDe(p,saldo,esc,obj));
+  const m=M(esc.id);
+  D.plano={id:esc.id,num:esc.num,n:esc.n,custo:esc.custo,s:esc.s,obj,pq:frJ(esc.pq),pp:frJ(esc.pp),nenhum:frJ(frComp(esc.pq)),dia:ag.dia,fim:FIM,sorteio:SORTEIO};
+  D.saldo.depoisDia=D.saldo.dia-esc.custo;D.saldo.depoisMes=D.saldo.mes-esc.custo;
+  const qt=esc.n===1?'Um jogo simples':'Dois jogos simples';
+  D.tipo='jogo';D.titulo='Hoje eu jogaria';
+  D.frase='Hoje eu escolheria a '+m.nome+'. '+qt+' por '+brl(esc.custo)+'. Há '+pctTxt(frPct(esc.pq))+' de chance de algum prêmio e '+pctTxt(frPct(frComp(esc.pq)))+' de chance de nenhum.';
+  D.motivo=(obj==='principal'?'Para o prêmio principal, '+m.nome+' tem a melhor chance entre os concursos de hoje: '+chanceTxt(esc.pp)+'.':m.nome+' tem a maior chance de algum prêmio entre os concursos de hoje.')+(P.metaOn?' É o plano mais barato que alcança sua meta de '+nf(P.meta,P.meta%1?1:0)+'%.':'')+(D.indisponiveis.length?' Fora da comparação: '+D.indisponiveis.map(x=>M(x.id).nome).join(', ')+'.':'');
+  const den=C(m.N,m.d);D.calculo=['Total de resultados possíveis: C('+m.N+','+m.d+') = '+nf(Number(den)),
+    esc.n===1?'Resultados em que este jogo ganha algo: '+nf(Number(esc.pq[0])):'Resultados em que pelo menos um dos dois ganha algo: '+nf(Number(esc.pq[0]))+' (os jogos dividem '+esc.s.join(' ou ')+' dezenas, a melhor combinação)',
+    'Chance de algum prêmio: '+nf(Number(esc.pq[0]))+' ÷ '+nf(Number(den))+' = '+pctTxt(frPct(esc.pq)),
+    'Chance do prêmio principal: '+chanceTxt(esc.pp)];
+  return D;}
+function altDe(p,saldo,esc,obj){const m=MODS[p.id];let motivo;
+  if(p.custo>saldo)motivo='Não cabe no saldo de '+brl(saldo)+'.';
+  else if(esc&&p.id===esc.id)motivo=p.n>esc.n?'Mesma loteria, mas custa mais.':'Mesma loteria, chance menor.';
+  else if(esc&&frCmp(p.po,esc.po)<0)motivo=obj==='principal'?'Chance menor do prêmio principal.':'Chance menor de algum prêmio.';
+  else motivo='Custa mais para chegar lá.';
+  return{id:p.id,n:p.n,custo:p.custo,pct:frPct(p.po),umEm:umEm(p.po),status:p.custo>saldo?'saldo':'menor',motivo};}
+
+/* ---------- Teimosinha: cabe nos limites? ---------- */
+function teimCabe(m,nJ,N,ag,P,apostas){const mp=custosPorDia(apostas),dias=sorteiosDesde(m,ag.dia,N),cc=nJ*m.preco;
+  const novo=new Map(mp);for(const d of dias)novo.set(d,(novo.get(d)||0)+cc);
+  for(const d of dias){if(gastoDia(novo,d)>P.tetoDiario)return{cabe:false,motivo:'passa do teto diário em '+dataCurta(d)};
+    if(gastoMes(novo,d)>P.tetoMensal)return{cabe:false,motivo:'passa do teto mensal de '+MES[ymd(d)[1]-1]};
+    if(diasJogadosSemana(novo,d).length>P.diasSemana)return{cabe:false,motivo:'passa de '+P.diasSemana+(P.diasSemana>1?' dias':' dia')+' de jogo na semana'};
+    const sel=diasSorteados(P,d);if(sel&&!sel.includes(d))return{cabe:false,motivo:'cai em dia fora dos seus dias sorteados ('+SEMC[dow(d)]+' '+dataCurta(d).slice(0,5)+')'};}
+  return{cabe:true,dias,total:N*cc};}
+
+/* ---------- conferência ---------- */
+function conferir(m,jogo,res){const r=new Set(res),ac=jogo.filter(x=>r.has(x));return{ac,n:ac.length,faixa:m.faixas.includes(ac.length)?ac.length:null};}
+
+/* ---------- leitura de arquivo de histórico ---------- */
+function lerHistorico(txt,m){txt=String(txt||'');let linhas;const tr=txt.trim();
+  if(tr[0]==='{'||tr[0]==='['){try{const js=JSON.parse(tr);let best=[];const walk=v=>{if(Array.isArray(v)){if(v.length>best.length&&v.every(e=>e&&typeof e==='object'))best=v;v.forEach(walk);}else if(v&&typeof v==='object')Object.values(v).forEach(walk);};walk(js);linhas=best.map(e=>JSON.stringify(e));}catch(e){linhas=txt.split(/\r?\n/);}}
+  else linhas=txt.split(/\r?\n/);
+  const out=new Map();let ign=0,lidas=0;
+  for(const ln of linhas){if(!/\d/.test(ln))continue;lidas++;let s=ln,dia=null,mt;
+    if((mt=s.match(/(\d{4})-(\d{2})-(\d{2})/))){dia=dn(+mt[1],+mt[2],+mt[3]);s=s.replace(mt[0],' ');}
+    else if((mt=s.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/))){dia=dn(+mt[3],+mt[2],+mt[1]);s=s.replace(mt[0],' ');}
+    let ints=(s.match(/\d+/g)||[]).map(Number);
+    if(dia==null&&ints.length>1&&ints[1]>20000&&ints[1]<80000){dia=ints[1]-25569;ints.splice(1,1);}
+    if(ints.length<1+m.d){ign++;continue;}const num=ints[0],dz=ints.slice(1,1+m.d);
+    if(!(num>0)||dz.some(x=>x<1||x>m.N)||new Set(dz).size!==m.d){ign++;continue;}
+    out.set(num,{num,dia,dz:dz.sort(asc)});}
+  const lista=[...out.values()].sort((a,b)=>a.num-b.num);let lac=0;for(let i=1;i<lista.length;i++)lac+=lista[i].num-lista[i-1].num-1;
+  return{lista,ign,lidas,lac};}
+const REF={megasena:{num:2500,dz:[5,16,25,32,39,55]}};
+
+return{MODS,ORDEM,FIM,SORTEIO,RESULTADO,C,frPct,umEm,frJ,frComp,chance1,distAcertos,cobertura2,melhorPar,chancePlano,nf,brl,brlCurto,pctTxt,chanceTxt,dz2,
+  rngSemente,rngCripto,hash,embaralhar,ordem,dn,ymd,dow,segunda,isoDia,deIso,SEM,SEMC,MES,dataLonga,dataCurta,hhmm,agoraBR,
+  ehSorteio,concursoNoDia,diaDoConcurso,sorteiosDesde,ultimoConcurso,resultadoDisponivel,sorteioSim,estimativaSim,premiacaoSim,historicoSim,VICIO,
+  pQui2,testeJustica,testeMemoria,atrasos,laboratorio,ESTRAT,contextoPop,popularidade,gerarJogos,teimosinha,comparaMesmoDinheiro,
+  custosPorDia,gastoDia,gastoMes,diasJogadosSemana,diasSorteados,concursosDoDia,decidir,teimCabe,conferir,lerHistorico,REF};
+})();
+if(typeof module!=='undefined')module.exports=J;
+
+</script>
+<script>
+{
+'use strict';
+const M=J.MODS,O=J.ORDEM;
+const $=(s,e)=>(e||document).querySelector(s),$$=(s,e)=>[...(e||document).querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const KEY='jop-v1',VIEWS=['hoje','loterias','ciencia','historico','ajustes'];
+const H_TAM={lotofacil:1500,quina:1500,megasena:1200};
+const CEN={agora:'Agora (horário real)',manha:'Manhã, antes do encerramento',encerrado:'Depois do encerramento (20h30)',sorteado:'Depois do sorteio (22h)',domingo:'Domingo, dia sem sorteio','quina-sem-horario':'Quina sem horário confirmado','fonte-fora':'CAIXA fora do ar'};
+const CHECK='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const MSG=[null,["E", "O 1 é começo. Eu começo o dia agradecendo, e a gratidão abre espaço para coisas boas."],["O", "Deus, obrigado por quem caminha comigo. Que a minha família tenha paz, com ou sem prêmio."],["E", "Pensamento, palavra e atitude na mesma direção: é assim que eu construo dias melhores."],["O", "Deus, firma os meus pés. Que eu decida com calma e respeite os meus limites."],["E", "Mudanças boas começam por dentro. Eu me abro para novas oportunidades, venham de onde vierem."],["O", "Deus, abençoa o meu lar. Que nunca falte paz, saúde e união na nossa casa."],["E", "O 7 lembra plenitude. Eu vibro no que já está completo na minha vida e sigo leve."],["O", "Deus, me ensina a recomeçar quantas vezes for preciso, sem medo e sem pressa."],["E", "Eu visualizo uma vida tranquila, com as contas em dia e tempo para quem eu amo."],["O", "Deus, que eu use bem tudo o que chegar às minhas mãos, seja muito ou pouco."],["E", "Eu mereço coisas boas e me preparo para recebê-las com sabedoria."],["O", "Deus, guarda os meus doze meses: que cada um traga saúde, calma e boas escolhas."],["E", "Sorte também é estar vivo, com fé e com gente querida por perto. Hoje eu celebro isso."],["O", "Deus, tira de mim a ansiedade. Que eu jogue em paz e durma em paz, seja qual for o resultado."],["E", "Eu foco no que quero construir, não no que me falta. Minha energia vai para o bem."],["O", "Deus, obrigado pelo pão de hoje. Que eu nunca troque o essencial por uma aposta."],["E", "A alegria de hoje não depende de sorteio. Eu escolho sorrir agora."],["O", "Deus, dá sabedoria aos meus planos e coragem às minhas mãos."],["E", "Gratidão puxa gratidão. Antes de dormir, eu agradeço três coisas boas do dia."],["O", "Deus, protege quem eu amo e me ensina a cuidar deles do jeito certo."],["E", "Eu sou capaz de criar uma vida boa, passo a passo, com o que está ao meu alcance."],["O", "Deus, que a esperança não me falte nos dias difíceis."],["E", "Pensamento leve e coração aberto: eu atraio pessoas e oportunidades boas."],["O", "Deus, cuida das 24 horas do meu dia: dos meus pensamentos, das minhas palavras e das minhas escolhas."],["E", "Eu imagino o bem que posso fazer, e isso já me faz bem hoje."],["O", "Deus, se vier prêmio, que eu seja generoso; se não vier, que eu continue grato."],["E", "Eu confio no meu caminho e faço a minha parte, um dia de cada vez."],["O", "Deus, me livra da pressa e do medo. Que eu decida com o coração tranquilo."],["E", "Abundância também é saúde, tempo e paz. Eu reconheço tudo isso que já tenho."],["O", "Deus, obrigado por mais um mês de vida. Que eu aprenda e cresça com cada dia."],["E", "Eu escolho pensar no que dá certo. Mente calma enxerga melhor as oportunidades."],["O", "Deus, abençoa as minhas mãos para trabalhar e o meu coração para agradecer."],["E", "Eu planto bons pensamentos hoje para colher dias mais leves amanhã."],["O", "Deus, que eu saiba a hora de jogar e a hora de parar."],["E", "Eu sinto desde já a alegria de uma vida organizada e em paz."],["O", "Deus, dá saúde à minha família e serenidade ao meu coração."],["E", "Cada dia é uma chance nova. Eu recebo este dia com esperança."],["O", "Deus, transforma a minha preocupação em confiança."],["E", "Eu sou grato pelo que tenho e aberto ao bem que ainda vem."],["O", "Deus, como nos quarenta dias no deserto, me dá paciência para esperar o tempo certo."],["E", "O que eu penso com carinho, eu cuido com atenção. Hoje eu cuido de mim."],["O", "Deus, guarda o meu sono e acalma os meus pensamentos."],["E", "Eu escolho a esperança. Ela não custa nada e muda o meu dia inteiro."],["O", "Deus, que nenhum resultado defina o meu valor."],["E", "Eu visualizo minha família feliz e faço hoje um gesto de carinho por ela."],["O", "Deus, me ensina a ser grato antes, durante e depois."],["E", "Energia boa se multiplica quando é dividida. Hoje eu elogio alguém."],["O", "Deus, abre portas de trabalho e de paz na minha vida."],["E", "Eu me sinto merecedor de uma vida boa e trato o meu dinheiro com respeito."],["O", "Deus, que a minha fé seja maior que a minha ansiedade."],["E", "Eu solto o que não posso controlar e cuido do que está nas minhas mãos."],["O", "Deus, que nenhuma das 52 semanas do meu ano seja vivida no medo."],["E", "Confiança traz calma, e calma traz boas decisões."],["O", "Deus, protege o meu caminho e o de quem eu amo."],["E", "Eu já sou rico em coisas que o dinheiro não compra, e agradeço por elas."],["O", "Deus, que eu tenha um coração em paz, ganhando ou não."],["E", "Eu escolho pensamentos de saúde, alegria e união para hoje."],["O", "Deus, me dá força nos dias bons e nos dias difíceis."],["E", "Eu agradeço antes de pedir. A gratidão muda a forma como eu vejo tudo."],["O", "Deus, que eu saiba esperar, plantar e colher no tempo certo."],["E", "Eu me permito sonhar e cuido dos meus sonhos com os pés no chão."],["O", "Deus, abençoa quem está precisando hoje mais do que eu."],["E", "Eu escolho a paz como o meu prêmio de hoje."],["O", "Deus, me ajuda a enxergar as bênçãos que já estão aqui."],["E", "Pensamento positivo com atitude: hoje eu dou um passo pequeno na direção do que quero."],["O", "Deus, livra a minha casa da discórdia e enche ela de alegria."],["E", "Eu agradeço pela minha saúde e cuido dela com carinho."],["O", "Deus, guia as minhas escolhas com sabedoria e moderação."],["E", "Eu atraio leveza: menos cobrança e mais gentileza comigo mesmo."],["O", "Deus, setenta vezes sete: me ensina a perdoar e a me perdoar."],["E", "Eu imagino um futuro tranquilo e trabalho por ele hoje."],["O", "Deus, que eu seja grato no pouco e responsável no muito."],["E", "Energia boa contagia. Eu começo espalhando a minha."],["O", "Deus, fortalece o meu corpo, a minha mente e a minha esperança."],["E", "Dias melhores se constroem, e eu faço parte dessa construção."],["O", "Deus, que eu nunca aposte o dinheiro das contas da minha casa."],["E", "Eu celebro cada pequena vitória do meu dia."],["O", "Deus, transforma a minha esperança em coragem para agir."],["E", "Eu me alinho com o que é bom: gratidão, calma e fé."],["O", "Deus, obrigado pelo que veio, pelo que virá e pelo que a vida me ensina."]];
+const MSG_PASSO=["Passar hoje também é uma vitória: o dinheiro fica com você para o que importa.", "Deus, obrigado pela calma de hoje. Que eu siga firme nas minhas escolhas.", "Quem respeita os próprios limites já está ganhando.", "Hoje não é dia de jogo. É dia de cuidar de mim e de quem eu amo.", "A sorte também mora nas boas decisões. Hoje eu decidi bem.", "Deus, que eu encontre alegria nas coisas simples de hoje.", "Esperar a hora certa é sabedoria, não perda.", "O que eu não gastei hoje continua sendo meu.", "Deus, guarda a minha paz e cuida das minhas contas.", "Amanhã é outro dia. Hoje eu agradeço pelo que já tenho."];
+const AVISO_MSG='As mensagens são para inspirar. Elas não mudam a chance do sorteio.';
+const tipoMsg=t=>t==='O'?'Oração':'Esperança';
+function linhaMsg(x){const m=MSG[x];return m?'<li class="msg-l"><span class="bola">'+J.dz2(x)+'</span><p><span class="msg-tipo">'+tipoMsg(m[0])+'</span>'+esc(m[1])+'</p></li>':'';}
+function mensagensHTML(D){const nums=[...new Set([].concat(...D.jogos))].sort((a,b)=>a-b);if(!nums.length)return '';const d=nums[(D.msgIdx||0)%nums.length];
+  return '<div class="msg-dia"><span class="msg-rot">Mensagem para hoje</span><ul class="msgs">'+linhaMsg(d)+'</ul><p class="mini">Toque em qualquer número para ler a mensagem dele.</p></div><details class="dt"><summary>Mensagem de cada número ('+nums.length+')</summary><div class="dt-c"><ul class="msgs">'+nums.map(linhaMsg).join('')+'</ul><p class="mini">'+AVISO_MSG+'</p></div></details>';}
+function msgPasso(D){const t=MSG_PASSO[((D.dia%MSG_PASSO.length)+MSG_PASSO.length)%MSG_PASSO.length];return '<div class="msg-dia"><span class="msg-rot">Mensagem para hoje</span><p><span class="msg-tipo">'+(/^Deus/.test(t)?'Oração':'Esperança')+'</span>'+esc(t)+'</p></div>';}
+
+/* ---------- estado ---------- */
+function padrao(){return{v:1,updatedAt:0,tour:false,prefs:{maior18:false,tetoMensal:6000,tetoDiario:700,diasSemana:3,objetivo:'qualquer',piso:0,metaOn:false,meta:15,distribuicao:'sortear',mods:{lotofacil:true,quina:true,megasena:true},conveniencia:false,pausado:false,ocultar:false,mensagens:true,sal:''},decisoes:{},apostas:[],removidas:[],cenario:'agora',fonte:{},vicio:false};}
+function normalizar(s){const p=padrao();if(!s||typeof s!=='object')s={};const o=Object.assign(p,s);o.prefs=Object.assign(padrao().prefs,s.prefs||{});o.prefs.mods=Object.assign({lotofacil:true,quina:true,megasena:true},(s.prefs&&s.prefs.mods)||{});
+  if(!o.prefs.sal)o.prefs.sal=Math.random().toString(36).slice(2,10);if(!Array.isArray(o.apostas))o.apostas=[];o.apostas=o.apostas.filter(x=>x&&M[x.mod]&&Array.isArray(x.jogos)&&Array.isArray(x.concursos)&&x.concursos.length);if(!Array.isArray(o.removidas))o.removidas=[];if(!o.decisoes||typeof o.decisoes!=='object')o.decisoes={};for(const k in o.decisoes){const d=o.decisoes[k];if(!d||typeof d!=='object'||(d.tipo==='jogo'&&!(d.plano&&M[d.plano.id]&&Array.isArray(d.jogos))))delete o.decisoes[k];}
+  if(!CEN[o.cenario])o.cenario='agora';if(!o.fonte||typeof o.fonte!=='object')o.fonte={};o.v=1;return o;}
+let S;try{S=normalizar(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){S=normalizar(null);}
+function guardarLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function salvar(semNuvem){S.updatedAt=Date.now();guardarLocal();if(!semNuvem)nuvem.agendar();}
+function mesclar(loc,rem){const r=normalizar(JSON.parse(JSON.stringify(rem)));const rm=new Set([].concat(r.removidas||[],loc.removidas||[]));r.removidas=[...rm].slice(-300);
+  const ids=new Set(r.apostas.map(a=>a.id));for(const a of loc.apostas)if(!ids.has(a.id))r.apostas.push(a);r.apostas=r.apostas.filter(a=>!rm.has(a.id));
+  for(const k in loc.decisoes){const a=loc.decisoes[k],b=r.decisoes[k];if(!b||(a.criado||0)>(b.criado||0))r.decisoes[k]=a;}return r;}
+function comTempo(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),ms))]);}
+const nuvem={ref:null,db:null,uid:null,estado:'local',escrevendo:false,pendente:false,t:null,
+  async iniciar(){try{if(!window.claude||typeof window.claude.use!=='function')return;const db=await window.claude.use('db');const us=await window.claude.use('user');if(!db||!us)return;const id=await us.id();if(!id)return;
+    this.db=db;this.uid=id;this.ref=db.doc('data/users/'+id+'/estado');const sn=await comTempo(this.ref.get(),10000);
+    if(sn&&sn.exists){const r=sn.data();if(r&&r.v===1&&(r.updatedAt||0)>(S.updatedAt||0)){const antes=r.apostas?r.apostas.length:0;S=mesclar(S,r);guardarLocal();if(S.apostas.length!==antes)salvar();limpar();if(S.tour)fecharTour();renderTudo();}else if((S.updatedAt||0)>((r&&r.updatedAt)||0))this.agendar();}
+    else if(S.updatedAt)this.agendar();
+    this.estado='nuvem';this.ref.onSnapshot(s=>{if(!s||!s.exists||(s.metadata&&s.metadata.hasPendingWrites))return;const r=s.data();if(r&&r.v===1&&(r.updatedAt||0)>(S.updatedAt||0)){S=mesclar(S,r);guardarLocal();limpar();renderTudo();}},()=>{});
+    for(const k of O)if(!HR[k])this.lerHist(k);if(vista==='ajustes')renderAjustes();}catch(e){this.estado='local';}},
+  agendar(){if(!this.ref)return;clearTimeout(this.t);this.t=setTimeout(()=>this.escrever(),1200);},
+  async escrever(){if(!this.ref)return;if(this.escrevendo){this.pendente=true;return;}this.escrevendo=true;
+    try{await this.ref.set(JSON.parse(JSON.stringify(S)));this.estado='nuvem';}catch(e){this.estado='erro';}
+    this.escrevendo=false;if(this.pendente){this.pendente=false;this.escrever();}},
+  async gravarHist(k,o){if(!this.db)return;try{await this.db.doc('data/users/'+this.uid+'/hist-'+k).set(o);}catch(e){}},
+  async lerHist(k){try{const s=await comTempo(this.db.doc('data/users/'+this.uid+'/hist-'+k).get(),10000);if(s&&s.exists){const o=s.data();if(o&&o.dados&&o.meta){try{localStorage.setItem('jop-h-'+k,JSON.stringify(o));}catch(e){}HR[k]={meta:o.meta,lista:decodificar(o.dados,M[k])};limpar();renderTudo();}}}catch(e){}}};
+
+/* ---------- relógio, cenários e históricos ---------- */
+function agora(){const r=J.agoraBR(Date.now());switch(S.cenario){case'manha':case'quina-sem-horario':case'fonte-fora':return{dia:r.dia,min:600,ms:r.ms};
+  case'encerrado':return{dia:r.dia,min:1230,ms:r.ms};case'sorteado':return{dia:r.dia,min:1320,ms:r.ms};case'domingo':{let d=r.dia;while(J.dow(d)!==0)d++;return{dia:d,min:600,ms:r.ms};}default:return r;}}
+const cenDados=()=>S.cenario==='quina-sem-horario'||S.cenario==='fonte-fora'?S.cenario:'normal';
+const chave=ag=>J.isoDia(ag.dia)+'|'+S.cenario;
+const hora=ag=>J.dz2(Math.floor(ag.min/60))+':'+J.dz2(ag.min%60);
+const HR={};let cacheH={},cacheC={};
+function limpar(){cacheH={};cacheC={};}
+function codificar(l){return l.map(r=>{let k=0n;for(const x of r.dz)k|=1n<<BigInt(x);return r.num.toString(36)+':'+(r.dia==null?'':r.dia.toString(36))+':'+k.toString(36);}).join(';');}
+function decodificar(s,m){if(!s)return[];return s.split(';').map(t=>{const[a,b,c]=t.split(':');let v=0n;for(const ch of c)v=v*36n+BigInt(parseInt(ch,36));const dz=[];for(let x=1;x<=m.N;x++)if((v>>BigInt(x))&1n)dz.push(x);return{num:parseInt(a,36),dia:b?parseInt(b,36):null,dz};}).filter(r=>r.dz.length===m.d);}
+for(const k of O){try{const raw=localStorage.getItem('jop-h-'+k);if(raw){const o=JSON.parse(raw);HR[k]={meta:o.meta,lista:decodificar(o.dados,M[k])};}}catch(e){}}
+function hist(id){if(S.fonte[id]==='arquivo'&&HR[id]&&HR[id].lista.length>=60){const L=HR[id].lista;return{lista:L,fonte:'arquivo',chave:'a|'+id+'|'+L.length+'|'+L[L.length-1].num};}
+  const m=M[id],u=J.ultimoConcurso(m,agora()),k='s|'+id+'|'+u+'|'+(S.vicio?1:0);if(!cacheH[k])cacheH[k]=J.historicoSim(m,u,H_TAM[id],S.vicio);return{lista:cacheH[k],fonte:'sim',chave:k};}
+function ciencia(id){const h=hist(id);if(!cacheC[h.chave])cacheC[h.chave]={h,just:J.testeJustica(M[id],h.lista),mem:J.testeMemoria(M[id],h.lista)};return cacheC[h.chave];}
+function lab(id){const c=ciencia(id);if(c.lab===undefined)c.lab=J.laboratorio(M[id],c.h.lista,400,77);return c.lab;}
+function topo(tj,k){const v=[];for(let x=1;x<tj.z.length;x++)if(tj.z[x]>1.96)v.push(x);return v.sort((a,b)=>tj.z[b]-tj.z[a]).slice(0,k).sort((a,b)=>a-b);}
+const favTxt=l=>l&&l.length?l.map(J.dz2).join(', '):'os números que mais saem';
+const pTxt=p=>p<0.0001?'p menor que 0,0001':'p = '+J.nf(p,p<0.01?4:2);
+const primeiraMod=()=>O.find(k=>S.prefs.mods[k])||'lotofacil';
+const hojeDec=()=>S.decisoes[chave(agora())];
+function reais(s){s=String(s||'').replace(/[^\d,.]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1||/\.\d{3}$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isFinite(v)?Math.round(v*100):null;}
+const lerNums=s=>(String(s||'').match(/\d+/g)||[]).map(Number);
+function validarJogo(m,v){if(v.length!==m.b)return 'São '+m.b+' números; você digitou '+v.length+'.';if(v.some(x=>x<1||x>m.N))return 'Use números de 1 a '+m.N+'.';if(new Set(v).size!==v.length)return 'Há números repetidos.';return '';}
+const bolas=(l,cls)=>l.map(x=>'<span class="bola'+(cls?' '+cls:'')+'">'+J.dz2(x)+'</span>').join('');
+const dinheiro=c=>S.prefs.ocultar?'R$ •••':J.brl(c);
+let tt=null;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3000);}
+
+/* ---------- folha (bottom sheet) ---------- */
+let foco=null;
+function abrir(titulo,corpo){foco=document.activeElement;$('#sheet-c').innerHTML='<div class="puxador" aria-hidden="true"></div><div class="sheet-h">'+titulo+'<button class="ico" data-a="fechar" aria-label="Fechar">×</button></div><div class="sheet-b">'+corpo+'</div>';
+  $('#sheet').hidden=false;document.body.classList.add('travado');$('#sheet-c').scrollTop=0;setTimeout(()=>{const b=$('#sheet-c [data-a=fechar]');if(b)b.focus({preventScroll:true});},40);}
+function fecharSheet(){if($('#sheet').hidden)return;$('#sheet').hidden=true;if($('#tour').hidden)document.body.classList.remove('travado');if(foco&&foco.isConnected)try{foco.focus({preventScroll:true});}catch(e){}}
+
+/* ---------- navegação ---------- */
+let vista='hoje';
+function rota(){const h=(location.hash||'').slice(1);vista=VIEWS.includes(h)?h:'hoje';for(const v of VIEWS)$('#v-'+v).hidden=v!==vista;
+  for(const a of $$('.tab'))a.setAttribute('aria-current',a.dataset.tab===vista?'page':'false');render(vista);window.scrollTo(0,0);}
+function render(v){try{({hoje:renderHoje,loterias:renderLoterias,ciencia:renderCiencia,historico:renderHistorico,ajustes:renderAjustes})[v]();}
+  catch(e){console.error(e);$('#v-'+v).innerHTML='<section class="bloco"><h2>Algo deu errado nesta tela</h2><p>Recarregue a página. Seus dados continuam salvos.</p></section>';}}
+function renderFaixa(){const f=$('#faixa');let t='';if(S.vicio)t='Modo de teste: os resultados simulados têm um globo viciado de propósito.';else if(S.cenario!=='agora')t='Cenário de teste: '+CEN[S.cenario]+'.';
+  if(!t){f.hidden=true;f.innerHTML='';return;}f.innerHTML='<span>'+esc(t)+'</span><button class="lnk" data-a="desligar-teste">Voltar ao normal</button>';f.hidden=false;}
+function renderTudo(){renderFaixa();render(vista);}
+
+/* ---------- HOJE ---------- */
+function renderHoje(){const ag=agora(),cons=J.concursosDoDia(ag,cenDados()),D=S.decisoes[chave(ag)];
+  let h='<header class="tt"><h1>Hoje</h1><p class="sub">'+esc(cap(J.dataLonga(ag.dia)))+' · '+hora(ag)+' em Brasília</p></header>';
+  h+=D?cartao(D,ag)+blocoConcursos(cons,ag):blocoConcursos(cons,ag)+chamada();
+  h+=blocoSemana(ag);$('#v-hoje').innerHTML=h;}
+function blocoConcursos(cons,ag){const P=S.prefs,vis=cons.filter(c=>P.mods[c.id]);
+  if(!vis.length)return '<section class="bloco"><h2>Concursos de hoje</h2><p>Nenhuma loteria ativada. Escolha as loterias em <a href="#ajustes">Ajustes</a>.</p></section>';
+  const li=vis.map(c=>{const m=M[c.id];
+    if(!c.hoje)return '<li><div class="lc lc-off m-'+c.id+'"><span class="dot" aria-hidden="true"></span><span class="lc-n"><b>'+m.nome+'</b><span>Sem sorteio hoje. Próximo: '+J.SEMC[J.dow(c.prox.dia)]+', '+J.dataCurta(c.prox.dia).slice(0,5)+', concurso '+c.prox.num+'.</span></span></div></li>';
+    const st=c.ok?'<span class="chip ok">Aberto</span>':c.encerrado?'<span class="chip">Encerrado</span>':'<span class="chip warn">'+(c.fonte===false?'Sem atualização':'Horário a confirmar')+'</span>';
+    return '<li><button class="lc m-'+c.id+'" data-a="concurso" data-id="'+c.id+'"><span class="dot" aria-hidden="true"></span><span class="lc-n"><b>'+m.nome+' <span class="num">nº '+c.num+'</span></b><span>'+(c.fim!=null?'Apostas até '+J.hhmm(c.fim):'Encerramento a confirmar')+' · sorteio '+J.hhmm(c.sorteio)+'</span>'+st+'</span><span class="lc-v"><b>'+J.brl(c.preco)+'</b><span>prêmio estimado</span><span>'+J.brlCurto(c.est)+'</span></span></button></li>';}).join('');
+  const nota=S.cenario==='fonte-fora'?'Sem conexão com a CAIXA. Mostro a última versão válida, de ontem às 22h.':'Dados simulados, atualizados às '+hora(ag)+'. Toque num concurso para ver o último resultado.';
+  return '<section class="bloco"><h2>Concursos de hoje</h2><ul class="lista-c">'+li+'</ul><p class="mini">'+nota+'</p></section>';}
+function chamada(){return '<section class="cta"><div class="cta-txt"><h2>Jogo ou passo?</h2><p>Confiro seus limites, comparo as loterias de hoje e, se valer a pena, escolho a loteria, quantos jogos e as dezenas.</p></div>'
+  +'<svg class="cta-bolas" viewBox="0 0 104 96" aria-hidden="true"><circle cx="34" cy="60" r="26" fill="var(--on-act)" opacity=".2"/><circle cx="68" cy="34" r="30" fill="var(--on-act)" opacity=".28"/><circle cx="78" cy="76" r="17" fill="var(--on-act)" opacity=".16"/><circle cx="68" cy="34" r="30" fill="url(#brilho)"/></svg>'
+  +'<button class="btn-dec" data-a="decidir">Decidir por mim</button><p class="cta-nota">Vou considerar que é dinheiro de lazer e que você não quer recuperar perdas. <button class="lnk" data-a="nao-bem">Não é bem assim?</button></p></section>';}
+function blocoSemana(ag){const P=S.prefs,seg=J.segunda(ag.dia),mp=J.custosPorDia(S.apostas),jog=J.diasJogadosSemana(mp,ag.dia),sel=J.diasSorteados(P,ag.dia);
+  let ds='';for(let i=0;i<7;i++){const d=seg+i,c=['sd'];if(sel&&sel.includes(d))c.push('sel');if(jog.includes(d))c.push('jog');if(d===ag.dia)c.push('hj');
+    ds+='<div class="'+c.join(' ')+'" aria-label="'+J.SEM[J.dow(d)]+(sel&&sel.includes(d)?', dia sorteado':'')+(jog.includes(d)?', jogado':'')+(d===ag.dia?', hoje':'')+'"><span>'+(d===ag.dia?'hoje':J.SEMC[J.dow(d)])+'</span><b>'+J.ymd(d)[2]+'</b></div>';}
+  const gd=J.gastoDia(mp,ag.dia),gm=J.gastoMes(mp,ag.dia),med=(r,v,t)=>'<div class="med"><div class="med-t"><span>'+r+'</span><b>'+J.brl(v)+' de '+J.brl(t)+'</b></div><div class="med-b"><i style="width:'+(t>0?Math.min(100,100*v/t):100).toFixed(1)+'%"></i></div></div>';
+  const txt=sel?'Dias sorteados para jogar nesta semana: '+sel.map(d=>J.SEMC[J.dow(d)]).join(', ')+'. Sortear espalha o jogo pela semana.':'Até '+P.diasSemana+(P.diasSemana>1?' dias':' dia')+' de jogo por semana, nos primeiros dias livres.';
+  return '<section class="bloco"><div class="bloco-t"><h2>Sua semana</h2><span class="chip">'+jog.length+' de '+P.diasSemana+(P.diasSemana>1?' dias':' dia')+'</span></div><div class="semana">'+ds+'</div><div class="leg">'+(sel?'<span><i style="border:2px solid var(--act)"></i>Dia sorteado</span>':'')+'<span><i style="background:var(--act)"></i>Dia jogado</span></div><p class="mini">'+txt+'</p><div class="meds">'+med('Gasto hoje',gd,P.tetoDiario)+med('Gasto no mês',gm,P.tetoMensal)+'</div></section>';}
+function pontos(p){const n=Math.round(p);let s='';for(let i=0;i<100;i++)s+='<i'+(i<n?' class="on"':'')+'></i>';return s;}
+function cartao(D,ag){const reg=S.apostas.find(a=>a.decisao===D.id);
+  if(D.tipo==='jogo'){const p=D.plano,m=M[p.id];
+    return '<article class="veredito m-'+p.id+'" aria-live="polite"><div class="v-top"><span class="v-rot">'+esc(D.titulo)+'</span><span>'+m.nome+' · concurso '+p.num+'</span></div><div class="v-palavra">Jogo</div>'
+     +'<p class="v-plano">'+(p.n===1?'1 jogo simples':'2 jogos simples')+' de '+m.nome+' por <b>'+J.brl(p.custo)+'</b>. Apostas até '+J.hhmm(p.fim)+'; sorteio às '+J.hhmm(p.sorteio)+'.</p>'
+     +'<div class="v-chance"><div class="pontos" role="img" aria-label="Cerca de '+Math.round(p.pq.pct)+' em cada 100 sorteios dão algum prêmio">'+pontos(p.pq.pct)+'</div><dl class="v-num"><div><dt>Algum prêmio</dt><dd>'+J.pctTxt(p.pq.pct)+'</dd></div><div><dt>Nenhum prêmio</dt><dd>'+J.pctTxt(p.nenhum.pct)+'</dd></div><div><dt>Prêmio principal</dt><dd>1 em '+J.nf(p.pp.umEm)+'</dd></div></dl></div>'
+     +'<p class="v-motivo">'+esc(D.motivo)+'</p><p class="v-saldo">Se apostar, sobram '+J.brl(D.saldo.depoisDia)+' para hoje e '+J.brl(D.saldo.depoisMes)+' para o mês.</p>'
+     +jogosHTML(D,reg)
+     +'<details class="dt"><summary>Por que estes números?</summary><div class="dt-c">'+porQue(D)+'</div></details>'
+     +'<details class="dt"><summary>Teimosinha: vale a pena?</summary><div class="dt-c">'+teimDecisao(D,ag)+'</div></details>'
+     +alternativasHTML(D)
+     +'<details class="dt"><summary>Como foi calculado</summary><div class="dt-c"><ul>'+D.calculo.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'
+     +(reg?'':'<div class="acoes"><button class="btn" data-a="outros">Gerar outros números</button><button class="btn" data-a="redecidir">Decidir de novo</button></div>')+'</article>';}
+  const pal={passo:'Passo',naosei:'Não sei',semsorteio:'Sem sorteio'}[D.tipo]||'Passo';
+  let h='<article class="veredito t-'+D.tipo+'" aria-live="polite"><div class="v-top"><span class="v-rot">'+esc(D.titulo)+'</span></div><div class="v-palavra">'+pal+'</div><p class="v-frase">'+esc(D.frase)+'</p>';
+  if(D.motivo)h+='<p class="v-motivo">'+esc(D.motivo)+'</p>';
+  if(D.tipo==='naosei'){const comp=O.filter(k=>S.prefs.mods[k]&&!(D.indisponiveis||[]).some(x=>x.id===k));h+='<p class="v-motivo">'+(comp.length?'Pude comparar: '+comp.map(k=>M[k].nome).join(', ')+'.':'Nenhuma loteria pôde ser comparada agora.')+' Falta de informação não é o mesmo que decidir passar: tente de novo mais tarde.</p>';}
+  if(D.proximo){const m=M[D.proximo.id];h+='<div class="prox m-'+D.proximo.id+'"><span class="mini">Próximo concurso conhecido</span><b>'+m.nome+' · concurso '+D.proximo.num+'</b><span>'+esc(cap(J.dataLonga(D.proximo.dia)))+', sorteio às '+J.hhmm(J.SORTEIO)+'</span></div>';}
+  if(D.flags)h+=ajudaJR();
+  if(S.prefs.mensagens&&D.tipo!=='naosei')h+=msgPasso(D);
+  h+=alternativasHTML(D)+'<button class="btn w100" data-a="redecidir">Decidir de novo</button></article>';return h;}
+function jogosHTML(D,reg){const p=D.plano,m=M[p.id];
+  if(!D.visto)return '<button class="btn btn-1 w100" data-a="ver-jogos">Ver jogos</button>';
+  const msg=S.prefs.mensagens;let h='<div class="jogos">'+D.jogos.map((j,i)=>'<div class="bilhete"><span class="b-rot">Jogo '+(i+1)+'</span><div class="bolas"'+(msg?'':' role="img"')+' aria-label="Jogo '+(i+1)+': '+j.map(J.dz2).join(', ')+'">'+(msg?j.map(x=>'<button class="bola" data-a="msg" data-x="'+x+'" aria-label="'+J.dz2(x)+', ver a mensagem">'+J.dz2(x)+'</button>').join(''):bolas(j))+'</div></div>').join('')+'</div>'+(msg?mensagensHTML(D):'');
+  if(reg)return h+'<div class="ok-reg">'+CHECK+'<span>Aposta registrada. Confiro o resultado sozinho.</span><a href="#historico">Ver</a></div>';
+  return h+'<div class="acoes"><button class="btn" data-a="copiar">Copiar jogos</button><a class="btn" href="https://www.loteriasonline.caixa.gov.br" target="_blank" rel="noopener" data-a="abrir-caixa">Abrir Loterias CAIXA</a></div><button class="btn btn-1 w100" data-a="registrar">Registrar aposta</button><p class="mini">A aposta é feita no app ou site oficial da CAIXA, ou numa lotérica. Voltar para cá não confirma compra: depois de apostar, toque em Registrar aposta.</p>';}
+function porQue(D){const p=D.plano,m=M[p.id],ci=D.ciencia||{},tot=J.nf(Number(J.C(m.N,m.d))),it=[];
+  it.push('<li><b>A mesma chance de qualquer outro jogo.</b> Cada combinação tem 1 chance em '+tot+' de ser a sorteada. Números “quentes”, “frios” ou “atrasados” não mudam isso.</li>');
+  if(ci.confirmado)it.push('<li><b>Vício detectado no histórico (modo de teste).</b> Os números não estão saindo por igual, e o padrão se repete nas duas metades. Por isso favoreci '+favTxt(ci.favorecidos)+'.</li>');
+  else it.push('<li><b>O sorteio parece justo.</b> Analisei '+J.nf(ci.T||0)+' concursos '+(ci.fonte==='arquivo'?'reais':'simulados')+' e nada saiu do normal ('+pTxt(ci.p==null?1:ci.p)+'). Então sorteei as dezenas de forma justa, com o gerador aleatório do aparelho.</li>');
+  if(p.n===2)it.push('<li><b>Dois jogos que se completam.</b> Eles dividem '+D.s+' dezenas, a combinação que cobre mais resultados: '+J.nf(Number(p.pq.n))+' de '+tot+(D.disjunto?'. E os dois nunca ganham no mesmo resultado, então nenhuma chance se desperdiça.':'.')+'</li>');
+  const niv=(D.pop||[]).map(x=>x.nivel);
+  it.push('<li><b>Para dividir menos o prêmio.</b> Gerei '+J.nf(D.amostras||400)+' combinações e fiquei com a menos popular (popularidade estimada: '+(niv.length?niv.join(' e '):'baixa')+'). Evito datas, sequências, desenhos no volante, os números do último resultado e os “quentes” dos rankings. Isso não aumenta a chance; aumenta quanto você leva se ganhar.</li>');
+  return '<ul>'+it.join('')+'</ul>';}
+function inicioTeim(m,ag){return J.ehSorteio(m,ag.dia)&&ag.min<J.FIM?ag.dia:J.sorteiosDesde(m,ag.dia+1,1)[0];}
+function melhorTeim(m,n,ag){const ini=inicioTeim(m,ag),L=J.teimosinha(m,n);for(let i=L.length-1;i>=0;i--){const c=J.teimCabe(m,n,L[i].N,{dia:ini,min:0},S.prefs,S.apostas);if(c.cabe)return L[i];}return null;}
+function frMesmo(m){const c=J.comparaMesmoDinheiro(m);if(Math.abs(c.doisJogos-c.teimosinha2)<0.0005)return 'Na '+m.nome+', tanto faz: 2 jogos num concurso ou 1 jogo em 2 concursos dão praticamente a mesma chance.';
+  return 'Com o mesmo dinheiro ('+J.brl(c.custo)+'), 2 jogos bem escolhidos num concurso têm '+J.pctTxt(c.doisJogos)+' de chance de algum prêmio. O mesmo jogo em 2 concursos (Teimosinha) tem '+J.pctTxt(c.teimosinha2)+'.';}
+function teimDecisao(D,ag){const p=D.plano,m=M[p.id];let rec;
+  if(!S.prefs.conveniencia)rec='<p class="rec"><b>Recomendação: não fazer.</b> Decidir dia a dia mantém a opção de passar.</p>';
+  else{const op=melhorTeim(m,p.n,ag);rec=op?'<p class="rec"><b>Se quiser comprar de uma vez:</b> Teimosinha de '+op.N+' concursos, '+J.brl(op.custo)+', com '+J.pctTxt(op.pq)+' de chance de algum prêmio no período. É a maior opção que cabe nos seus limites.</p>':'<p class="rec"><b>Nenhuma Teimosinha cabe nos seus limites agora.</b></p>';}
+  return rec+'<ul><li>Ela não muda a chance de cada sorteio: só compra vários concursos de uma vez.</li><li>Você paga tudo na hora e perde a opção de passar nos próximos dias.</li><li>'+frMesmo(m)+'</li></ul><a class="btn w100" href="#ciencia" data-a="ir-teim" data-id="'+p.id+'">Ver a calculadora de Teimosinha</a>';}
+function alternativasHTML(D){const L=(D.alternativas||[]).map(a=>'<li><b>'+M[a.id].nome+'</b> · '+(a.n===1?'1 jogo':'2 jogos')+' · '+J.brl(a.custo)+(a.pct!=null?' · '+(a.pct>=1?J.pctTxt(a.pct):'1 em '+J.nf(a.umEm)):'')+'<br><span class="mini">'+esc(a.motivo)+'</span></li>');
+  const I=(D.indisponiveis||[]).map(x=>'<li><b>'+M[x.id].nome+'</b> · fora da comparação<br><span class="mini">'+esc(x.motivo)+'</span></li>');
+  if(!L.length&&!I.length)return '';return '<details class="dt"><summary>Outras opções avaliadas</summary><div class="dt-c"><ul class="lista-s">'+L.join('')+I.join('')+'</ul></div></details>';}
+function ajudaJR(){return '<div class="jr"><b>Jogo responsável</b><p>Se apostar estiver pesando, a CAIXA tem o programa Jogo Responsável: <a href="https://www.caixa.gov.br/jogo-responsavel" target="_blank" rel="noopener">caixa.gov.br/jogo-responsavel</a> e o telefone 0800 726 0207 (opção 7, depois 3). Os CAPS da sua cidade também atendem.</p></div>';}
+
+/* ---------- decidir ---------- */
+function numerar(D){const p=D.plano,m=M[p.id],c=ciencia(p.id),tj=c.just;const g=J.gerarJogos(m,p.n,p.s,{hist:c.h.lista,pesos:tj.confirmado?tj.pesos:null});
+  D.jogos=g.jogos;D.s=g.s;D.msgIdx=J.rngCripto().int(97);D.pop=g.pops.map(x=>({nivel:x.nivel,sinais:x.sinais}));D.amostras=g.amostras;
+  D.ciencia={T:tj.T,p:tj.p,confirmado:tj.confirmado,fonte:c.h.fonte,favorecidos:tj.confirmado?topo(tj,m.d):null};D.disjunto=p.n===2&&BigInt(p.pq.n)===2n*J.chance1(m,'qualquer')[0];}
+function podar(){const ks=Object.keys(S.decisoes).sort((a,b)=>(S.decisoes[b].criado||0)-(S.decisoes[a].criado||0));for(const k of ks.slice(40))delete S.decisoes[k];}
+function decidirAgora(flags){const ag=agora(),cons=J.concursosDoDia(ag,cenDados());
+  const D=J.decidir({prefs:S.prefs,agora:ag,apostas:S.apostas,concursos:cons,flags,ms:Date.now()});
+  D.id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);D.cenario=S.cenario;if(flags&&(flags.contas||flags.recuperar))D.flags=1;
+  if(D.tipo==='jogo')numerar(D);S.decisoes[chave(ag)]=D;podar();salvar();renderHoje();window.scrollTo(0,0);}
+function invalidarHoje(){const k=chave(agora()),D=S.decisoes[k];if(D&&!S.apostas.some(a=>a.decisao===D.id))delete S.decisoes[k];}
+
+/* ---------- LOTERIAS ---------- */
+let uiLot='prox';
+const CATALOGO=[['Lotomania','20 dezenas de 00 a 99; o jogo tem 50 números e zero acertos também premia.',1],['Dupla Sena','Dois sorteios no mesmo concurso; o mesmo jogo concorre nos dois.',1],['Timemania','Dezenas e o Time do Coração.',1],['Dia de Sorte','Dezenas e o Mês de Sorte.',1],['Super Sete','Sete colunas, um dígito em cada.',1],['+Milionária','Dezenas e trevos; a faixa depende das duas contagens.',1],['Federal','Bilhetes e extrações; sem cálculo de dezenas.',0],['Loteca','Resultados de partidas; sem cálculo de dezenas.',0],['Instantânea','Sem concurso diário de dezenas.',0]];
+function renderLoterias(){const ag=agora(),cons=J.concursosDoDia(ag,cenDados());
+  let h='<header class="tt"><h1>Loterias</h1><p class="sub">Próximos concursos, últimos resultados e o catálogo da CAIXA.</p></header><div class="seg" role="group" aria-label="O que ver">'+[['prox','Próximos concursos'],['res','Últimos resultados']].map(([k,t])=>'<button data-a="lot" data-k="'+k+'" aria-pressed="'+(uiLot===k)+'">'+t+'</button>').join('')+'</div>';
+  h+=O.map(id=>uiLot==='prox'?cartaoProx(id,ag,cons):cartaoUlt(id,ag)).join('');
+  h+='<section class="bloco"><h2>Outras loterias da CAIXA</h2><p class="mini">O cálculo e a conferência delas chegam na próxima etapa, depois de validar as regras de cada uma.</p><ul class="cat">'+CATALOGO.map(([n,d,t])=>'<li><div><b>'+n+'</b><span>'+d+'</span></div><span class="chip'+(t?' warn':'')+'">'+(t?'Próxima etapa':'Só consulta')+'</span></li>').join('')+'</ul><a class="btn w100" href="https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx" target="_blank" rel="noopener">Regras e calendário na CAIXA</a></section>';
+  $('#v-loterias').innerHTML=h;}
+function cartaoProx(id,ag,cons){const m=M[id],c=cons.find(x=>x.id===id);const dia=c.hoje&&!c.encerrado?ag.dia:J.sorteiosDesde(m,ag.dia+1,1)[0],num=J.concursoNoDia(m,dia),est=J.estimativaSim(m,num);
+  const st=dia===ag.dia?(c.ok?'<span class="chip ok">Apostas abertas até '+J.hhmm(c.fim)+'</span>':'<span class="chip warn">'+esc(c.motivo)+'</span>'):'<span class="chip">Apostas até '+J.hhmm(J.FIM)+' do dia do sorteio</span>';
+  const prox=J.sorteiosDesde(m,dia+1,5).map(d=>'<span class="chip">'+J.SEMC[J.dow(d)]+' '+J.dataCurta(d).slice(0,5)+'</span>').join('');
+  return '<article class="lot m-'+id+'"><div class="lot-faixa"></div><div class="lot-c"><div class="lot-t"><h2>'+m.nome+'</h2><span class="chip">Regular</span></div><p><b>Concurso '+num+'</b> · '+esc(cap(J.dataLonga(dia)))+' · sorteio às '+J.hhmm(J.SORTEIO)+'</p>'+st
+    +'<dl class="lot-n"><div><dt>Aposta simples</dt><dd>'+J.brl(m.preco)+'</dd></div><div><dt>Prêmio estimado</dt><dd>'+J.brlCurto(est)+'</dd></div><div><dt>Chance do principal</dt><dd>1 em '+J.nf(J.umEm(J.chance1(m,'principal')))+'</dd></div><div><dt>Algum prêmio</dt><dd>'+J.pctTxt(J.frPct(J.chance1(m,'qualquer')))+'</dd></div></dl><span class="mini">Próximos sorteios</span><div class="chips">'+prox+'</div><a class="btn w100" href="'+m.pagina+'" target="_blank" rel="noopener">Ver na CAIXA</a></div></article>';}
+function cartaoUlt(id,ag){const m=M[id],u=J.ultimoConcurso(m,ag),d=J.diaDoConcurso(m,u),res=J.sorteioSim(m,u,S.vicio),pr=J.premiacaoSim(m,u),top=pr.linhas[0];
+  return '<article class="lot m-'+id+'"><div class="lot-faixa"></div><div class="lot-c"><div class="lot-t"><h2>'+m.nome+'</h2><span class="chip '+(pr.acumulou?'warn':'ok')+'">'+(pr.acumulou?'Acumulou':J.nf(top.g)+(top.g>1?' ganhadores':' ganhador'))+'</span></div><p><b>Concurso '+u+'</b> · '+esc(cap(J.dataLonga(d)))+'</p><div class="bolas">'+bolas(res)+'</div><button class="btn w100" data-a="res-ver" data-id="'+id+'" data-num="'+u+'" data-sim="1">Ver premiação por faixa</button><p class="mini">Resultado e premiação simulados nesta demonstração.</p></div></article>';}
+function tabelaPremios(m,pr){return '<div class="scroll"><table class="tab-n"><thead><tr><th>Faixa</th><th>Ganhadores</th><th>Por aposta</th></tr></thead><tbody>'+pr.linhas.map(l=>'<tr><td>'+esc(l.nome)+'</td><td>'+J.nf(l.g)+'</td><td>'+(l.g===0&&l.j===m.principal?'Acumulou':l.v!=null?J.brl(l.v):'—')+'</td></tr>').join('')+'</tbody></table></div>';}
+
+/* ---------- CIÊNCIA ---------- */
+let uiCi=null,uiTeimN=1,uiPop='';
+function chipsMod(ctx,id){return '<div class="seg" role="group" aria-label="Loteria">'+O.map(k=>'<button data-a="mod" data-ctx="'+ctx+'" data-id="'+k+'" aria-pressed="'+(k===id)+'">'+M[k].nome+'</button>').join('')+'</div>';}
+function renderCiencia(){const id=uiCi||primeiraMod();uiCi=id;const m=M[id],c=ciencia(id),h=c.h;
+  let s='<header class="tt"><h1>Ciência</h1><p class="sub">O que a matemática consegue, e o que não consegue, fazer com os resultados passados.</p></header>'+chipsMod('ci',id)+fonteBloco(id,h);
+  s+='<section class="bloco verdade"><h2>Dá para prever os números?</h2><p>Não. Num sorteio justo, toda combinação tem sempre a mesma chance: <b>1 em '+J.nf(Number(J.C(m.N,m.d)))+'</b> na '+m.nome+'. O globo não tem memória. O que a ciência faz de verdade está abaixo, rodando nos '+J.nf(h.lista.length)+' concursos do histórico.</p></section>';
+  s+=secJustica(id,m,c)+secLab(id,m)+secAtrasos(id,m,h)+secPop(id,m)+secTeim(id,m);$('#v-ciencia').innerHTML=s;}
+function fonteBloco(id,h){if(h.fonte==='arquivo'){const mt=HR[id].meta;return '<section class="bloco"><p><b>Histórico real carregado.</b> '+J.nf(h.lista.length)+' concursos ('+h.lista[0].num+' a '+h.lista[h.lista.length-1].num+'), do arquivo “'+esc(mt.arquivo)+'”. Fonte não oficial enquanto o app não lê direto da CAIXA.'+(mt.conf?' '+esc(mt.conf):'')+'</p><div class="acoes"><button class="btn" data-a="upload">Trocar arquivo</button><button class="btn" data-a="usar-sim" data-id="'+id+'">Voltar ao simulado</button></div></section>';}
+  return '<section class="bloco"><p><b>Histórico simulado.</b> '+J.nf(h.lista.length)+' concursos gerados para a demonstração'+(S.vicio?', com globo viciado de teste':'')+'. Para rodar tudo nos resultados reais, carregue o arquivo de resultados da '+M[id].nome+'.</p><button class="btn w100" data-a="upload">Usar histórico real</button></section>';}
+function secJustica(id,m,c){const tj=c.just,mem=c.mem,ver=tj.confirmado?['bad','Vício confirmado']:tj.suspeito?['warn','Sinal fraco, não confirmado']:['ok','Nada fora do normal'];
+  const lo=Math.max(0,Math.round(tj.E-1.96*tj.sd)),hi=Math.round(tj.E+1.96*tj.sd);let cel='';
+  for(let x=1;x<=m.N;x++){const z=tj.z[x],k=z>1.96?'a2':z>1?'a1':z<-1.96?'b2':z<-1?'b1':'';cel+='<button class="cel '+k+'" data-a="num" data-x="'+x+'" aria-label="Número '+x+': saiu '+tj.c[x]+' vezes">'+J.dz2(x)+'</button>';}
+  const txt=tj.confirmado?'Os números não saem por igual, e o mesmo padrão aparece nas duas metades do histórico. Num sorteio justo isso não aconteceria. O app passa a favorecer '+favTxt(topo(tj,m.d))+' ao escolher as dezenas.':tj.suspeito?'O teste deu um sinal, mas ele não se repetiu nas duas metades do histórico. Pode ser acaso, então o app continua sorteando de forma justa.':'Os números saem por igual, dentro da variação normal do acaso. Por isso o app sorteia as dezenas de forma justa.';
+  return '<section class="bloco m-'+id+'"><div class="bloco-t"><h2>O sorteio é justo?</h2><span class="chip '+ver[0]+'">'+ver[1]+'</span></div><p>'+txt+'</p><div class="volante" style="--cols:'+m.cols+'">'+cel+'</div>'
+   +'<div class="legenda"><span><i class="cel a2"></i>Bem acima</span><span><i class="cel a1"></i>Acima</span><span><i class="cel" style="box-shadow:inset 0 0 0 1px var(--line)"></i>Normal</span><span><i class="cel b1"></i>Abaixo</span><span><i class="cel b2"></i>Bem abaixo</span></div><p class="mini">Toque num número para ver quantas vezes ele saiu.</p>'
+   +'<ul class="fatos"><li>Concursos analisados: <b>'+J.nf(tj.T)+'</b>.</li><li>Cada número deveria sair '+J.nf(tj.E,1)+' vezes em média; o normal é ficar entre '+lo+' e '+hi+'.</li><li>Fora dessa faixa: <b>'+tj.fora+'</b> números. Só por acaso, esperamos uns '+J.nf(tj.foraEsp,0)+'.</li><li>Teste qui-quadrado, corrigido para sorteio sem reposição: '+pTxt(tj.p)+'. Abaixo de 0,001 seria suspeito.</li><li>O sorteio tem memória? '+(mem.p<0.01?'Sinal incomum ('+pTxt(mem.p)+').':'Não.')+' Em média '+J.nf(mem.media,2)+' números se repetem do concurso anterior; o acaso dá '+J.nf(mem.mediaEsp,2)+'.</li></ul>'
+   +'<label class="chave"><span><b>Testar o detector</b><span class="mini">'+(c.h.fonte==='arquivo'?'Disponível só no histórico simulado.':'Simula um globo viciado para ver o app perceber.')+'</span></span><input type="checkbox" class="sw-in" data-k="vicio"'+(S.vicio?' checked':'')+(c.h.fonte==='arquivo'?' disabled':'')+'><span class="sw" aria-hidden="true"></span></label></section>';}
+function secLab(id,m){const L=lab(id);if(!L)return '';const lo=L.mu-4.2*L.se,hi=L.mu+4.2*L.se,pos=v=>Math.max(0,Math.min(100,100*(v-lo)/(hi-lo))),b0=pos(L.mu-2.576*L.se),b1=pos(L.mu+2.576*L.se);
+  const rows=L.lista.map(r=>{const chip=r.veredito==='acaso'?'<span class="chip">Igual ao acaso</span>':r.veredito==='acima'?'<span class="chip ok">Acima do acaso</span>':'<span class="chip warn">Abaixo do acaso</span>';
+    return '<div class="lab-l"><div class="lab-top"><b>'+esc(r.nome)+'</b>'+chip+'</div><div class="trilho" role="img" aria-label="Média de '+J.nf(r.media,2)+' acertos; o acaso dá '+J.nf(L.mu,2)+'"><span class="faixa-n" style="left:'+b0.toFixed(1)+'%;width:'+(b1-b0).toFixed(1)+'%"></span><span class="linha-mu" style="left:'+pos(L.mu).toFixed(1)+'%"></span><span class="marca-o" style="left:'+pos(r.media).toFixed(1)+'%"></span></div><p class="mini">'+J.nf(r.media,2)+' acertos por jogo · algum prêmio em '+J.nf(r.taxa,r.taxa<1?2:1)+'% dos concursos</p></div>';}).join('');
+  return '<section class="bloco m-'+id+'"><h2>As estratégias famosas funcionam?</h2><p>Testei cada estratégia nos concursos '+L.de+' a '+L.ate+' ('+L.W+' sorteios), usando só o que se sabia antes de cada um. Por puro acaso, um jogo acerta em média <b>'+J.nf(L.mu,2)+'</b> números e ganha algum prêmio em '+J.pctTxt(L.pq)+' das vezes.</p><div class="lab">'+rows+'</div><p class="mini">A faixa verde é a variação normal do acaso (99%) e o traço é a média esperada. Bolinha dentro da faixa: a estratégia não faz diferença. Com várias estratégias, de vez em quando uma escapa por acaso; o teste de verdade é repetir em outro período.</p></section>';}
+function secAtrasos(id,m,h){const a=J.atrasos(m,h.lista).slice(0,5),p=m.d/m.N;
+  return '<section class="bloco m-'+id+'"><h2>Números atrasados</h2><p>Atraso não aumenta a chance. Cada número sai em '+J.nf(100*p,p<0.1?2:0)+'% dos concursos, esteja atrasado ou não.</p><ul class="atr">'+a.map(o=>'<li><span class="bola">'+J.dz2(o.x)+'</span><span><b>'+o.a+(o.a===1?' concurso':' concursos')+' sem sair</b><span class="mini">'+(o.esp>=1?'Normal: num sorteio justo, esperamos uns '+J.nf(o.esp,0)+' números com atraso assim.':'Raro para um número só, mas com '+m.N+' números algum fica assim de vez em quando.')+'</span></span></li>').join('')+'</ul></section>';}
+function exPop(m){return m.id==='lotofacil'?'01 02 03 04 05 06 07 08 09 10 11 12 13 14 15':m.id==='quina'?'05 10 15 20 25':'01 02 03 04 05 06';}
+function secPop(id,m){return '<section class="bloco m-'+id+'"><h2>Dividir menos o prêmio</h2><p>Quando várias pessoas acertam, o prêmio é dividido. Muita gente joga datas (números até 31), sequências, desenhos no volante, os números do último resultado e os “quentes” dos rankings. Esses jogos têm a mesma chance de sair, mas, se saírem, o prêmio é dividido entre mais gente.</p><p>Por isso o app escolhe combinações pouco populares. <b>Não aumenta a chance de ganhar; aumenta quanto você leva se ganhar.</b> Vale para as faixas com rateio; faixas de valor fixo pagam o mesmo de qualquer jeito.</p>'
+  +'<div class="campo"><label for="pop-in">Teste um jogo</label><div class="linha-in"><input class="inp" id="pop-in" inputmode="numeric" value="'+esc(uiPop)+'" placeholder="Ex.: '+exPop(m)+'"><button class="btn btn-1" data-a="pop">Analisar</button></div></div><div id="pop-out"></div><p class="mini">Estimativa baseada em hábitos conhecidos dos apostadores. Na versão com dados oficiais, o app aprende com o número de ganhadores de cada concurso.</p></section>';}
+function secTeim(id,m){const ag=agora(),ini=inicioTeim(m,ag),L=J.teimosinha(m,uiTeimN);
+  const rows=L.map(l=>{const cb=J.teimCabe(m,uiTeimN,l.N,{dia:ini,min:0},S.prefs,S.apostas);return '<li><div><b>'+l.N+' concursos · '+J.brl(l.custo)+'</b><span class="mini">'+J.pctTxt(l.pq)+' de chance de algum prêmio no período; principal: 1 em '+J.nf(l.pp)+'</span>'+(cb.cabe?'':'<span class="mini">Não cabe: '+esc(cb.motivo)+'.</span>')+'</div><span class="chip '+(cb.cabe?'ok':'')+'">'+(cb.cabe?'Cabe':'Não cabe')+'</span></li>';}).join('');
+  const op=melhorTeim(m,uiTeimN,ag);
+  const rec=!S.prefs.conveniencia?'<p class="rec"><b>Recomendação: não fazer Teimosinha.</b> Ela não muda a chance de cada sorteio, cobra tudo na hora e tira a opção de passar nos próximos dias. Se você prefere comprar de uma vez, ative isso em Ajustes e eu indico a maior opção que cabe nos seus limites.</p>':(op?'<p class="rec"><b>Se quiser comprar de uma vez:</b> '+op.N+' concursos, '+J.brl(op.custo)+'. É a maior opção que cabe nos seus limites.</p>':'<p class="rec"><b>Nenhuma opção cabe nos seus limites agora.</b></p>');
+  return '<section class="bloco m-'+id+'" id="teimosinha"><h2>Teimosinha: quantas fazer?</h2><p>É repetir o mesmo jogo em vários concursos seguidos, pagando tudo de uma vez.</p>'+rec+'<p>'+frMesmo(m)+'</p><div class="seg" role="group" aria-label="Jogos por concurso">'+[1,2].map(n=>'<button data-a="teimN" data-n="'+n+'" aria-pressed="'+(uiTeimN===n)+'">'+(n===1?'1 jogo por concurso':'2 jogos por concurso')+'</button>').join('')+'</div><ul class="teim">'+rows+'</ul><p class="mini">Começando '+(ini===ag.dia?'hoje':'em '+J.dataCurta(ini))+'. Opções de concursos de referência; confira no app oficial da CAIXA.</p></section>';}
+
+/* ---------- HISTÓRICO ---------- */
+let uiHi='meus';const uiRes={id:null,pag:1,busca:''},uiSim={id:null,txt:'',out:''};
+function situacao(a,ag){const m=M[a.mod];return a.concursos.map(c=>{if(!J.resultadoDisponivel(m,c.num,ag))return{c,pend:true};
+  const res=J.sorteioSim(m,c.num,!!a.vicio),conf=a.jogos.map(j=>J.conferir(m,j,res)),pr=J.premiacaoSim(m,c.num);let total=0,indet=false;
+  for(const k of conf)if(k.faixa!=null){if(m.fixos[k.faixa])total+=m.fixos[k.faixa];else{const l=pr.linhas.find(x=>x.j===k.faixa);if(l&&l.g>0&&l.v!=null)total+=l.v;else indet=true;}}
+  return{c,res,conf,total,indet};});}
+function resumo(ag){const mp=J.custosPorDia(S.apostas),[y,mo]=J.ymd(ag.dia);let pr=0,rec=0,pend=0,custoL=0;
+  for(const a of S.apostas)for(const s of situacao(a,ag)){const[y2,m2]=J.ymd(s.c.dia);if(y2!==y||m2!==mo||s.pend)continue;custoL+=a.custoConcurso;pr+=s.total;if(a.recebido&&a.recebido[s.c.num])rec+=s.total;else pend+=s.total;}
+  return{gm:J.gastoMes(mp,ag.dia),pr,rec,pend,liq:pr-custoL};}
+function renderHistorico(){const ag=agora();let h='<header class="tt"><h1>Histórico</h1><p class="sub">Suas apostas conferidas sozinhas, simulações e resultados.</p></header><div class="seg" role="group" aria-label="Partes do histórico">'+[['meus','Meus jogos'],['sim','Simulações'],['res','Resultados']].map(([k,t])=>'<button data-a="hi" data-k="'+k+'" aria-pressed="'+(uiHi===k)+'">'+t+'</button>').join('')+'</div>';
+  h+=uiHi==='meus'?meusJogos(ag):uiHi==='sim'?simulacoes():resultados();$('#v-historico').innerHTML=h;}
+function meusJogos(ag){const r=resumo(ag),oc=S.prefs.ocultar;
+  let h='<section class="bloco"><div class="bloco-t"><h2>Este mês</h2><label class="chave-mini"><input type="checkbox" class="sw-in" data-k="ocultar"'+(oc?' checked':'')+'><span class="sw" aria-hidden="true"></span><span>Ocultar valores</span></label></div><dl class="resumo"><div><dt>Gasto</dt><dd>'+dinheiro(r.gm)+'</dd></div><div><dt>Prêmios apurados</dt><dd>'+dinheiro(r.pr)+'</dd></div><div><dt>Recebidos</dt><dd>'+dinheiro(r.rec)+'</dd></div><div><dt>A receber</dt><dd>'+dinheiro(r.pend)+'</dd></div><div class="res-liq"><dt>Saldo dos concursos já apurados (prêmios menos custo)</dt><dd>'+dinheiro(r.liq)+'</dd></div></dl></section><button class="btn w100" data-a="externo">Registrar aposta feita por fora</button>';
+  const ap=S.apostas.slice().sort((a,b)=>b.criado-a.criado);
+  if(!ap.length)return h+'<section class="bloco"><h3>Nenhuma aposta registrada ainda</h3><p>Quando você apostar e tocar em Registrar aposta, ela aparece aqui e é conferida sozinha quando sair o resultado.</p></section>'+exemplo(ag);
+  return h+ap.map(a=>cartaoAposta(a,ag)).join('');}
+function cartaoAposta(a,ag){const m=M[a.mod];
+  const linhas=situacao(a,ag).map(s=>{if(s.pend)return '<div class="conc"><div class="conc-t"><b>Concurso '+s.c.num+'</b><span class="chip warn">Aguardando resultado</span></div><p class="mini">Sorteio em '+J.dataCurta(s.c.dia)+' às '+J.hhmm(J.SORTEIO)+'.</p>'+a.jogos.map(j=>'<div class="bolas">'+bolas(j,'neutra')+'</div>').join('')+'</div>';
+    const chip=s.indet?'<span class="chip warn">Prêmio de valor indeterminado</span>':s.total>0?'<span class="chip ok">Prêmio: '+dinheiro(s.total)+'</span>':'<span class="chip">Sem prêmio</span>';
+    return '<div class="conc"><div class="conc-t"><b>Concurso '+s.c.num+'</b>'+chip+'</div><p class="mini">Resultado: '+s.res.map(J.dz2).join(' ')+'</p>'+s.conf.map((k,i)=>'<div class="bil"><span class="b-rot">Jogo '+(i+1)+' · '+k.n+' acertos'+(k.faixa!=null?' · '+esc(m.faixaNome[k.faixa]):'')+'</span><div class="bolas">'+a.jogos[i].map(x=>'<span class="bola'+(k.ac.includes(x)?'':' erro')+'">'+J.dz2(x)+'</span>').join('')+'</div></div>').join('')
+      +(s.indet?'<p class="mini">Nesta simulação ninguém mais acertou essa faixa, então o valor por aposta fica indeterminado.</p>':'')
+      +(s.total>0?'<label class="chave"><span>Prêmio recebido</span><input type="checkbox" class="sw-in" data-rec="'+a.id+'" data-num="'+s.c.num+'"'+(a.recebido&&a.recebido[s.c.num]?' checked':'')+'><span class="sw" aria-hidden="true"></span></label>':'')+'</div>';}).join('');
+  return '<article class="aposta m-'+a.mod+'"><div class="ap-t"><div><b>'+m.nome+'</b><span class="mini">'+(a.concursos.length>1?a.concursos.length+' concursos (Teimosinha)':'Concurso '+a.concursos[0].num)+' · '+dinheiro(a.total)+(a.origem==='externa'?' · registrada por fora':'')+'</span></div><button class="ico" data-a="menu-aposta" data-ap="'+a.id+'" aria-label="Corrigir ou excluir esta aposta">⋯</button></div>'+linhas+'</article>';}
+function exemplo(ag){const m=M.lotofacil,u=J.ultimoConcurso(m,ag),res=J.sorteioSim(m,u,false),j=J.ordem(25,J.rngSemente(J.hash('exemplo|'+u)),null).slice(0,15).sort((a,b)=>a-b),k=J.conferir(m,j,res);
+  return '<section class="aposta m-lotofacil exemplo"><div class="ap-t"><div><b>Exemplo de conferência</b><span class="mini">Lotofácil · concurso '+u+' · só ilustração</span></div></div><div class="bil"><span class="b-rot">'+k.n+' acertos'+(k.faixa!=null?' · '+(m.fixos[k.faixa]?'prêmio de '+J.brl(m.fixos[k.faixa]):'faixa com rateio'):' · sem prêmio')+'</span><div class="bolas">'+j.map(x=>'<span class="bola'+(k.ac.includes(x)?'':' erro')+'">'+J.dz2(x)+'</span>').join('')+'</div></div><p class="mini">Bolas cheias são os acertos. É assim que suas apostas aparecem depois do sorteio.</p></section>';}
+function fonteTxt(id,h){return h.fonte==='arquivo'?'Fonte: o arquivo que você carregou (“'+esc(HR[id].meta.arquivo)+'”), não oficial.':'Resultados simulados para a demonstração'+(S.vicio?', com globo viciado de teste':'')+'.';}
+function simulacoes(){const id=uiSim.id||primeiraMod(),m=M[id],h=hist(id);
+  return '<section class="bloco m-'+id+'"><h2>Testar um jogo no histórico</h2><p class="mini">Veja como um jogo teria se saído nos concursos passados. É uma simulação: o passado não muda a chance do próximo sorteio.</p>'+chipsMod('sim',id)+'<div class="campo"><label for="sim-in">Seu jogo: '+m.b+' números de 1 a '+m.N+'</label><input class="inp" id="sim-in" inputmode="numeric" value="'+esc(uiSim.txt)+'" placeholder="Separe os números com espaço"></div><div class="acoes"><button class="btn" data-a="sim-hoje">Usar o jogo de hoje</button><button class="btn btn-1" data-a="sim-rodar">Testar</button></div><div class="up-out" aria-live="polite">'+(uiSim.out||'')+'</div><p class="mini">'+fonteTxt(id,h)+'</p></section>';}
+function rodarSim(){const id=uiSim.id||primeiraMod(),m=M[id],v=lerNums($('#sim-in').value);uiSim.txt=$('#sim-in').value;const e=validarJogo(m,v);if(e){uiSim.out='<p class="alerta">'+esc(e)+'</p>';renderHistorico();return;}
+  const h=hist(id).lista,T=h.length,cont=new Array(m.b+1).fill(0),set=new Set(v);let pr=0;for(const r of h){let a=0;for(const x of r.dz)if(set.has(x))a++;cont[a]++;if(m.faixas.includes(a))pr++;}
+  const esp=J.distAcertos(m).map(f=>T*J.frPct(f)/100),espPr=T*J.frPct(J.chance1(m,'qualquer'))/100;let lin='';
+  for(let j=0;j<=m.b;j++){if(cont[j]===0&&esp[j]<0.5)continue;lin+='<tr><td>'+j+(m.faixas.includes(j)?' <span class="chip ok">prêmio</span>':'')+'</td><td>'+J.nf(cont[j])+'</td><td>'+J.nf(esp[j],esp[j]<10?1:0)+'</td></tr>';}
+  uiSim.out='<p><b>Em '+J.nf(T)+' concursos, este jogo teria ganhado algum prêmio '+J.nf(pr)+(pr===1?' vez':' vezes')+'.</b> Por puro acaso, o esperado é '+J.nf(espPr,1)+'.</p><div class="scroll"><table class="tab-n"><thead><tr><th>Acertos</th><th>Vezes</th><th>Esperado</th></tr></thead><tbody>'+lin+'</tbody></table></div><p class="mini">Valores em reais ficam de fora: o rateio de cada concurso dependeria de quantos ganhadores houve.</p>';renderHistorico();}
+function resultados(){const id=uiRes.id||primeiraMod(),m=M[id],h=hist(id);let fil=h.lista.slice().reverse();if(uiRes.busca){const n=+uiRes.busca;fil=fil.filter(r=>String(r.num).startsWith(String(n)));}const ver=fil.slice(0,10*uiRes.pag);
+  return '<section class="bloco m-'+id+'"><h2>Resultados</h2>'+chipsMod('res',id)+'<div class="campo"><label for="res-busca">Buscar concurso</label><input class="inp" id="res-busca" inputmode="numeric" value="'+esc(uiRes.busca)+'" placeholder="Número do concurso"></div><ul class="lista-r">'+ver.map(r=>'<li><button class="lr" data-a="res-ver" data-id="'+id+'" data-num="'+r.num+'"><span class="lr-t"><b>Concurso '+r.num+'</b><span class="mini">'+(r.dia!=null?J.dataCurta(r.dia):'')+'</span></span><span class="bolas bolas-p">'+bolas(r.dz)+'</span></button></li>').join('')+'</ul>'+(fil.length>ver.length?'<button class="btn w100" data-a="res-mais">Mostrar mais 10</button>':'')+(!fil.length?'<p>Nenhum concurso encontrado.</p>':'')+'<p class="mini">'+fonteTxt(id,h)+'</p></section>';}
+
+/* ---------- AJUSTES ---------- */
+function campoReais(k,rot,v,pref){const id=(pref||'f-')+k;return '<div class="campo"><label for="'+id+'">'+rot+'</label><div class="dinheiro"><span>R$</span><input id="'+id+'"'+(pref?'':' data-k="'+k+'" data-tipo="reais"')+' inputmode="decimal" value="'+J.nf(v/100,2)+'"></div></div>';}
+function radio(nome,val,tit,desc,cur){return '<label class="opc"><input type="radio" name="'+nome+'" value="'+val+'" data-k="'+nome+'"'+(cur===val?' checked':'')+'><span><b>'+tit+'</b>'+(desc?'<span>'+desc+'</span>':'')+'</span></label>';}
+function chaveH(k,tit,desc,on){return '<label class="chave"><span><b>'+tit+'</b>'+(desc?'<span class="mini">'+desc+'</span>':'')+'</span><input type="checkbox" class="sw-in" data-k="'+k+'"'+(on?' checked':'')+'><span class="sw" aria-hidden="true"></span></label>';}
+function estadoNuvem(){return nuvem.estado==='nuvem'?'Salvo na sua conta do Claude, visível só para você. Abra o app no celular ou no iPad e os dados acompanham.':nuvem.estado==='erro'?'Salvo neste aparelho. A cópia na sua conta falhou agora; tento de novo na próxima mudança.':'Salvo neste aparelho. Para levar a outro aparelho, use Copiar backup.';}
+function renderAjustes(){const P=S.prefs;
+  let h='<header class="tt"><h1>Ajustes</h1><p class="sub">Seus limites e como o app decide.</p></header>';
+  h+='<section class="bloco"><h2>Seus limites</h2><div class="grade2">'+campoReais('tetoMensal','Teto do mês',P.tetoMensal)+campoReais('tetoDiario','Teto por dia',P.tetoDiario)+'</div><div class="campo"><span class="rot" id="dias-rot">Dias de jogo por semana</span><div class="passo-n" role="group" aria-labelledby="dias-rot"><button data-a="dias" data-d="-1" aria-label="Menos um dia">−</button><output id="dias-v" aria-live="polite">'+P.diasSemana+'</output><button data-a="dias" data-d="1" aria-label="Mais um dia">+</button></div></div><div class="opcoes" role="radiogroup" aria-label="Como escolher os dias">'+radio('distribuicao','sortear','Sortear os dias da semana','Recomendado. Espalha o jogo e evita gastar tudo no começo da semana.',P.distribuicao)+radio('distribuicao','primeiros','Primeiros dias livres','Joga nos primeiros dias da semana até chegar ao limite.',P.distribuicao)+'</div><p class="mini">Prêmios e dias sem jogar não aumentam os limites. Diminuir um limite vale na hora.</p></section>';
+  h+='<section class="bloco"><h2>O que você quer</h2><div class="opcoes" role="radiogroup" aria-label="Objetivo">'+radio('objetivo','qualquer','Qualquer prêmio','Escolhe a maior chance de ganhar alguma coisa.',P.objetivo)+radio('objetivo','principal','Prêmio principal','Escolhe a maior chance do prêmio máximo.',P.objetivo)+'</div>'+(P.objetivo==='principal'?campoReais('piso','Só jogar se o prêmio anunciado for de pelo menos (0 = sem mínimo)',P.piso):'')
+   +chaveH('metaOn','Chance mínima','Pode sugerir 2 jogos para chegar lá, se couber no limite.',P.metaOn)+(P.metaOn?'<div class="campo"><label for="meta">Chance mínima de algum prêmio: <b id="meta-v">'+P.meta+'%</b></label><input type="range" id="meta" data-k="meta" min="5" max="40" step="1" value="'+P.meta+'"></div>':'')+'</section>';
+  h+='<section class="bloco"><h2>Loterias acompanhadas</h2>'+O.map(k=>chaveH('mods.'+k,M[k].nome,J.brl(M[k].preco)+' a aposta simples',P.mods[k])).join('')+'</section>';
+  h+='<section class="bloco"><h2>Mensagens</h2>'+chaveH('mensagens','Mensagens de esperança e oração','Cada número sugerido vem com uma mensagem. Nos dias de Passo, uma mensagem para o dia.',P.mensagens)+'<p class="mini">'+AVISO_MSG+'</p></section>';
+  h+='<section class="bloco"><h2>Proteções</h2>'+chaveH('pausado','Pausar o app','Nenhuma sugestão de jogo até você retomar.',P.pausado)+chaveH('conveniencia','Prefiro comprar de uma vez (Teimosinha)','O app indica a maior Teimosinha que cabe nos limites. Desligado, recomenda decidir dia a dia.',P.conveniencia)+chaveH('ocultar','Ocultar valores no histórico','Útil para mostrar o app a outras pessoas.',P.ocultar)+'<p class="mini">O app nunca manda lembrete para apostar.</p></section>';
+  h+='<section class="bloco" id="cenarios"><h2>Cenários de teste</h2><p class="mini">Veja como o app reage a horários e falhas. Só existe nesta demonstração.</p><div class="opcoes" role="radiogroup" aria-label="Cenário">'+Object.entries(CEN).map(([k,t])=>radio('cenario',k,t,'',S.cenario)).join('')+'</div></section>';
+  h+='<section class="bloco"><h2>Seus dados</h2><p>'+estadoNuvem()+'</p><div class="acoes"><button class="btn" data-a="backup">Copiar backup</button><button class="btn" data-a="restaurar">Restaurar backup</button></div><button class="btn w100 perigo" data-a="apagar">Apagar tudo</button></section>';
+  h+='<section class="bloco"><h2>Ajuda</h2><button class="btn w100" data-a="tour">Ver o tutorial de novo</button>'+ajudaJR()+'</section>';
+  h+='<section class="bloco"><h2>Sobre</h2><p>Jogo ou Passo? é um app independente. A aposta acontece só nos canais oficiais da CAIXA. Nesta demonstração, concursos, horários, prêmios e resultados são simulados; as chances são calculadas de forma exata.</p><p class="mini">Preços de referência da aposta simples: Lotofácil R$ 3,50, Quina R$ 3,00, Mega-Sena R$ 6,00. Na versão conectada, tudo vem da CAIXA com data e hora da consulta.</p>'+(/github\.io$/.test(location.hostname)?'<a class="btn w100" href="conexao.html">Ver a conexão com a CAIXA</a>':'')+'</section>';
+  $('#v-ajustes').innerHTML=h;}
+function setPref(k,v){const P=S.prefs;if(k.indexOf('mods.')===0)P.mods[k.slice(5)]=v;else P[k]=v;if(k!=='ocultar'&&k!=='mensagens')invalidarHoje();salvar();renderTudo();}
+
+/* ---------- folhas ---------- */
+function sheetConcurso(id){const m=M[id],ag=agora(),u=J.ultimoConcurso(m,ag),res=J.sorteioSim(m,u,S.vicio),pr=J.premiacaoSim(m,u);
+  abrir('<h2 id="sheet-t">'+m.nome+'</h2>','<p class="mini">Último resultado: concurso '+u+', '+esc(J.dataLonga(J.diaDoConcurso(m,u)))+'.</p><div class="bolas m-'+id+'">'+bolas(res)+'</div>'+tabelaPremios(m,pr)+'<p class="mini">Ganhadores e valores simulados nesta demonstração.</p><a class="btn w100" href="'+m.pagina+'" target="_blank" rel="noopener">Ver na CAIXA</a>');}
+function sheetResultado(id,num,sim){const m=M[id];let r;if(sim)r={num,dia:J.diaDoConcurso(m,num),dz:J.sorteioSim(m,num,S.vicio)};else r=hist(id).lista.find(x=>x.num===num);if(!r)return;
+  const real=!sim&&hist(id).fonte==='arquivo';
+  abrir('<h2 id="sheet-t">'+m.nome+' · concurso '+num+'</h2>','<p class="mini">'+(r.dia!=null?esc(cap(J.dataLonga(r.dia))):'Data não informada no arquivo')+'</p><div class="bolas m-'+id+'">'+bolas(r.dz)+'</div>'+(real?'<p class="mini">A premiação não vem no arquivo carregado.</p>':tabelaPremios(m,J.premiacaoSim(m,num))+'<p class="mini">Ganhadores e valores simulados.</p>'));}
+function sheetNaoBem(){abrir('<h2 id="sheet-t">O que está acontecendo?</h2>','<p>Escolha o que vale para hoje. Não guardo esse motivo, só a decisão.</p><button class="btn w100" data-a="flag" data-f="contas">Seria dinheiro de contas</button><button class="btn w100" data-a="flag" data-f="recuperar">Quero recuperar o que perdi</button><button class="btn btn-1 w100" data-a="flag" data-f="nada">Na verdade está tudo certo</button>'+ajudaJR());}
+function sheetNumero(x){const id=uiCi,m=M[id],tj=ciencia(id).just,c=tj.c[x],z=tj.z[x],lo=Math.max(0,Math.round(tj.E-1.96*tj.sd)),hi=Math.round(tj.E+1.96*tj.sd),p=100*m.d/m.N;
+  const est=Math.abs(z)<=1.96?'Dentro do normal.':tj.confirmado?(z>0?'Acima do normal. Como o vício foi confirmado, este número está mesmo saindo mais.':'Abaixo do normal. Como o vício foi confirmado, este número está mesmo saindo menos.'):(z>0?'Acima do normal, o que acontece com alguns números só por acaso.':'Abaixo do normal, o que acontece com alguns números só por acaso.');
+  abrir('<h2 id="sheet-t">Número '+J.dz2(x)+'</h2>','<ul class="fatos"><li>Saiu <b>'+J.nf(c)+'</b> vezes em '+J.nf(tj.T)+' concursos ('+J.nf(100*c/tj.T,1)+'%).</li><li>Esperado: '+J.nf(tj.E,1)+' vezes ('+J.nf(p,p<10?1:0)+'%). O normal é ficar entre '+lo+' e '+hi+'.</li><li>'+est+'</li><li>'+(tj.confirmado?'Num globo viciado, o passado ajuda a prever. Num sorteio justo, não.':'Chance de sair no próximo concurso: '+J.nf(p,p<10?1:0)+'%, igual à de todos os outros.')+'</li></ul>');}
+function sheetRegistrar(){const D=hojeDec();if(!D||D.tipo!=='jogo')return;const p=D.plano,m=M[p.id],ag=agora(),fechado=ag.dia>p.dia||(ag.dia===p.dia&&ag.min>=p.fim);
+  abrir('<h2 id="sheet-t">Registrar aposta</h2>','<p>'+m.nome+' · concurso '+p.num+' · sorteio em '+J.dataCurta(p.dia)+' às '+J.hhmm(p.sorteio)+'.</p>'+(fechado?'<p class="alerta">As apostas deste concurso encerraram às '+J.hhmm(p.fim)+'. Registre só se você apostou antes disso.</p>':'')
+   +D.jogos.map((j,i)=>'<div class="campo"><label for="rj'+i+'">Jogo '+(i+1)+'</label><input class="inp" id="rj'+i+'" inputmode="numeric" value="'+j.map(J.dz2).join(' ')+'"></div>').join('')
+   +'<div class="campo"><label for="rteim">Concursos</label><select class="inp" id="rteim">'+[1].concat(m.teim).map(n=>'<option value="'+n+'">'+(n===1?'Só este concurso':n+' concursos seguidos (Teimosinha)')+'</option>').join('')+'</select></div>'
+   +'<div class="campo"><label for="rval">Valor pago</label><div class="dinheiro"><span>R$</span><input id="rval" inputmode="decimal" value="'+J.nf(p.custo/100,2)+'"></div><span class="mini">Confira com o comprovante. O valor conta nos seus limites.</span></div>'
+   +'<label class="opc"><input type="checkbox" id="rconf"><span><b>Apostei de verdade</b><span>No app ou site da CAIXA, ou numa lotérica.</span></span></label><p class="alerta" id="rerro" hidden></p><button class="btn btn-1 w100" data-a="confirmar-registro">Registrar</button>');}
+function confirmarRegistro(btn){const D=hojeDec();if(!D||D.tipo!=='jogo')return;if(S.apostas.some(a=>a.decisao===D.id)){fecharSheet();toast('Esta aposta já estava registrada.');return;}
+  const p=D.plano,m=M[p.id],erro=t=>{const e=$('#rerro');e.textContent=t;e.hidden=false;};
+  if(!$('#rconf').checked)return erro('Marque “Apostei de verdade” para registrar.');
+  const jogos=[];for(let i=0;i<D.jogos.length;i++){const v=lerNums($('#rj'+i).value),e=validarJogo(m,v);if(e)return erro('Jogo '+(i+1)+': '+e);jogos.push(v.sort((a,b)=>a-b));}
+  const N=+$('#rteim').value||1,val=reais($('#rval').value);if(val==null||val<=0)return erro('Informe o valor pago.');
+  btn.disabled=true;const dias=J.sorteiosDesde(m,p.dia,N);
+  S.apostas.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),decisao:D.id,mod:p.id,jogos,concursos:dias.map((d,i)=>({num:p.num+i,dia:d})),custoConcurso:Math.round(val/N),total:val,criado:Date.now(),vicio:!!S.vicio,origem:'sugestao',recebido:{}});
+  D.visto=true;salvar();fecharSheet();renderHoje();toast('Aposta registrada. Confiro quando sair o resultado.');}
+function sheetExterno(){abrir('<h2 id="sheet-t">Registrar aposta feita por fora</h2>','<p class="mini">Para uma aposta que você fez sem a sugestão do app. O valor conta nos seus limites.</p><div class="campo"><label for="emod">Loteria</label><select class="inp" id="emod">'+O.map(k=>'<option value="'+k+'">'+M[k].nome+'</option>').join('')+'</select></div><div class="campo"><label for="enum">Concurso</label><input class="inp" id="enum" inputmode="numeric"></div><div class="campo"><label for="ejogo">Números</label><input class="inp" id="ejogo" inputmode="numeric" placeholder="Separe com espaço"></div><div class="campo"><label for="eval">Valor pago</label><div class="dinheiro"><span>R$</span><input id="eval" inputmode="decimal"></div></div><p class="alerta" id="eerro" hidden></p><button class="btn btn-1 w100" data-a="confirmar-externo">Registrar</button>');preencherExterno();}
+function preencherExterno(){const m=M[$('#emod').value],ag=agora(),d=inicioTeim(m,ag);$('#enum').value=J.concursoNoDia(m,d);$('#eval').value=J.nf(m.preco/100,2);}
+function confirmarExterno(btn){const id=$('#emod').value,m=M[id],erro=t=>{const e=$('#eerro');e.textContent=t;e.hidden=false;};const num=parseInt($('#enum').value,10);if(!(num>0))return erro('Informe o número do concurso.');
+  const v=lerNums($('#ejogo').value),e=validarJogo(m,v);if(e)return erro(e);const val=reais($('#eval').value);if(val==null||val<=0)return erro('Informe o valor pago.');
+  btn.disabled=true;S.apostas.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),decisao:null,mod:id,jogos:[v.sort((a,b)=>a-b)],concursos:[{num,dia:J.diaDoConcurso(m,num)}],custoConcurso:val,total:val,criado:Date.now(),vicio:!!S.vicio,origem:'externa',recebido:{}});
+  invalidarHoje();salvar();fecharSheet();renderHistorico();toast('Aposta registrada.');}
+function sheetMenuAposta(idA){const a=S.apostas.find(x=>x.id===idA);if(!a)return;const m=M[a.mod];
+  abrir('<h2 id="sheet-t">Aposta de '+m.nome+'</h2>','<p class="mini">Corrija para ficar igual ao comprovante.</p><div class="campo"><label for="c-val">Valor pago</label><div class="dinheiro"><span>R$</span><input id="c-val" inputmode="decimal" value="'+J.nf(a.total/100,2)+'"></div></div>'+a.jogos.map((j,i)=>'<div class="campo"><label for="c-j'+i+'">Jogo '+(i+1)+'</label><input class="inp" id="c-j'+i+'" inputmode="numeric" value="'+j.map(J.dz2).join(' ')+'"></div>').join('')+'<p class="alerta" id="c-erro" hidden></p><button class="btn btn-1 w100" data-a="corrigir" data-ap="'+a.id+'">Salvar correção</button><button class="btn w100 perigo" data-a="excluir" data-ap="'+a.id+'">Excluir aposta</button>');}
+function sheetUpload(){const id=uiCi||primeiraMod();
+  abrir('<h2 id="sheet-t">Usar histórico real</h2>','<ol class="passos"><li>No celular, baixe o arquivo de resultados da loteria. No site da CAIXA, a página de cada loteria tem o link <b>Download de Resultados</b>.</li><li>Escolha a loteria e o arquivo aqui. Aceito planilha (.xlsx), .csv, .txt ou .json com concurso, data e dezenas.</li></ol><div class="campo"><label for="up-mod">Loteria</label><select class="inp" id="up-mod">'+O.map(k=>'<option value="'+k+'"'+(k===id?' selected':'')+'>'+M[k].nome+'</option>').join('')+'</select></div><div class="campo"><label for="up-arq">Arquivo</label><input class="inp" type="file" id="up-arq" accept=".csv,.txt,.json,.xlsx,.xls,text/csv,text/plain,application/json"></div><div class="up-out" id="up-out" role="status" aria-live="polite"></div><a class="btn w100" href="'+M[id].pagina+'" target="_blank" rel="noopener">Abrir a página da loteria na CAIXA</a><p class="mini">O arquivo é lido aqui mesmo, no seu aparelho.</p>');}
+let upTemp=null;
+function carregarXLSX(){return new Promise((ok,falha)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>window.XLSX?ok():falha(new Error('xlsx'));s.onerror=()=>falha(new Error('xlsx'));document.head.appendChild(s);});}
+async function processarArquivo(){const inp=$('#up-arq'),f=inp&&inp.files&&inp.files[0];if(!f)return;const id=$('#up-mod').value,m=M[id],out=$('#up-out');out.innerHTML='<p>Lendo o arquivo…</p>';upTemp=null;
+  try{let txt;if(/\.xlsx?$/i.test(f.name)){out.innerHTML='<p>Carregando o leitor de planilhas…</p>';await carregarXLSX();const wb=window.XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]];
+      txt=window.XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}).map(r=>r.map(v=>v instanceof Date?v.getFullYear()+'-'+J.dz2(v.getMonth()+1)+'-'+J.dz2(v.getDate()):String(v)).join(';')).join('\n');}
+    else txt=await f.text();
+    const r=J.lerHistorico(txt,m);if(r.lista.length<60){out.innerHTML='<p class="alerta">Encontrei só '+r.lista.length+' concursos válidos da '+m.nome+'. Confira se o arquivo é dessa loteria.</p>';return;}
+    let conf='';const ref=J.REF[id];if(ref){const x=r.lista.find(o=>o.num===ref.num);if(x)conf=x.dz.join(',')===ref.dz.join(',')?'Conferência: o concurso 2500 bate com o registro conhecido.':'Atenção: o concurso 2500 não bate com o registro conhecido.';}
+    upTemp={id,lista:r.lista,meta:{arquivo:f.name.slice(0,80),de:r.lista[0].num,ate:r.lista[r.lista.length-1].num,qtd:r.lista.length,em:Date.now(),conf}};
+    out.innerHTML='<p><b>'+J.nf(r.lista.length)+' concursos válidos</b>, do '+r.lista[0].num+' ao '+r.lista[r.lista.length-1].num+'. Linhas ignoradas: '+r.ign+'. Concursos faltando: '+r.lac+'.</p>'+(conf?'<p>'+esc(conf)+'</p>':'')+'<button class="btn btn-1 w100" data-a="usar-arquivo">Usar este histórico</button>';}
+  catch(e){out.innerHTML='<p class="alerta">'+(e&&e.message==='xlsx'?'Não consegui carregar o leitor de planilhas. Tente salvar o arquivo como .csv.':'Não consegui ler este arquivo.')+'</p>';}}
+function usarArquivo(){if(!upTemp)return;const{id,lista,meta}=upTemp,o={meta,dados:codificar(lista)};HR[id]={meta,lista};try{localStorage.setItem('jop-h-'+id,JSON.stringify(o));}catch(e){}nuvem.gravarHist(id,o);
+  S.fonte[id]='arquivo';uiCi=id;limpar();invalidarHoje();salvar();fecharSheet();if(vista!=='ciencia')location.hash='#ciencia';else renderCiencia();toast('Histórico real carregado.');}
+async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok);}catch(e){abrir('<h2 id="sheet-t">Copiar</h2>','<p>Toque e segure no texto para copiar.</p><textarea class="inp area" readonly rows="7" aria-label="Texto para copiar">'+esc(txt)+'</textarea>');setTimeout(()=>{const t=$('#sheet-c textarea');if(t){t.focus();t.select();}},60);}}
+function copiarJogos(){const D=hojeDec();if(!D||!D.jogos)return;const p=D.plano,m=M[p.id];copiar(m.nome+', concurso '+p.num+' ('+J.dataCurta(p.dia)+')\n'+D.jogos.map((j,i)=>'Jogo '+(i+1)+': '+j.map(J.dz2).join(' ')).join('\n'),'Jogos copiados.');}
+const AJUDA={hoje:['Veja os concursos de hoje: até que horas dá para apostar, o preço e o prêmio estimado. Toque num concurso para ver o último resultado.','Toque em <b>Decidir por mim</b>. O app confere seus limites e compara as loterias de hoje.','Se der <b>Jogo</b>, toque em Ver jogos, copie os números e aposte no app ou site da CAIXA.','Toque em qualquer número para ler a mensagem de esperança ou oração dele.','Depois de apostar, toque em <b>Registrar aposta</b>. A conferência acontece sozinha na aba Histórico.','Se der <b>Passo</b>, hoje não vale gastar. O motivo aparece logo abaixo.'],
+  loterias:['Em Próximos concursos você vê horário, preço, prêmio estimado e os próximos sorteios de cada loteria.','Em Últimos resultados você vê as dezenas e a premiação por faixa.','No fim estão as outras loterias da CAIXA e o que o app já faz com cada uma.'],
+  ciencia:['Escolha a loteria no topo.','O sorteio é justo? mostra o volante colorido: cada número pintado conforme saiu mais ou menos que o esperado.','As estratégias famosas são testadas contra o acaso, usando só o que se sabia antes de cada sorteio.','Em Dividir menos o prêmio, teste qualquer jogo para ver se ele é popular.','A calculadora de Teimosinha mostra custo, chance no período e se cabe nos seus limites.','Para usar resultados reais, toque em <b>Usar histórico real</b> e escolha o arquivo baixado da CAIXA.'],
+  historico:['Meus jogos: as apostas que você registrou, conferidas sozinhas, com o balanço do mês.','Simulações: teste um jogo em todos os concursos passados.','Resultados: todos os concursos, com busca por número.'],
+  ajustes:['Defina quanto pode gastar por dia e por mês e em quantos dias da semana quer jogar.','Escolha o que quer ganhar: qualquer prêmio ou o prêmio principal.','Em Cenários de teste, veja como o app reage a horários e falhas.','Use Copiar backup para guardar seus dados.']};
+const NOMEV={hoje:'Hoje',loterias:'Loterias',ciencia:'Ciência',historico:'Histórico',ajustes:'Ajustes'};
+
+/* ---------- tutorial ---------- */
+const SV=[
+ '<svg viewBox="0 0 320 200" aria-hidden="true"><ellipse cx="160" cy="188" rx="128" ry="8" fill="currentColor" opacity=".08"/><circle cx="78" cy="134" r="46" fill="var(--lf)"/><circle cx="78" cy="134" r="46" fill="url(#brilho)"/><text x="78" y="145" text-anchor="middle" class="sv-n">07</text><circle cx="246" cy="140" r="40" fill="var(--qn)"/><circle cx="246" cy="140" r="40" fill="url(#brilho)"/><text x="246" y="151" text-anchor="middle" class="sv-n">23</text><circle cx="164" cy="98" r="64" fill="var(--act)"/><circle cx="164" cy="98" r="64" fill="url(#brilho)"/><text x="164" y="123" text-anchor="middle" class="sv-q">?</text><circle cx="280" cy="54" r="22" fill="var(--ms)"/><circle cx="280" cy="54" r="22" fill="url(#brilho)"/><text x="280" y="60" text-anchor="middle" class="sv-s">15</text></svg>',
+ '<svg viewBox="0 0 320 200" aria-hidden="true"><ellipse cx="160" cy="191" rx="104" ry="7" fill="currentColor" opacity=".08"/><rect x="78" y="12" width="164" height="174" rx="22" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="96" y="32" width="64" height="9" rx="4.5" fill="currentColor" opacity=".25"/><text x="96" y="84" class="sv-big">Jogo</text>'+[0,1,2,3,4].map(i=>'<circle cx="'+(106+i*22)+'" cy="106" r="9" fill="var(--lf)"/>').join('')+'<rect x="96" y="130" width="128" height="38" rx="12" fill="var(--act)"/><text x="160" y="154" text-anchor="middle" class="sv-btn">Decidir por mim</text></svg>',
+ '<svg viewBox="0 0 320 200" aria-hidden="true"><ellipse cx="160" cy="191" rx="120" ry="7" fill="currentColor" opacity=".08"/>'+(()=>{let s='';const on=[2,7,11,13,19,22],lv=[4,16,24];for(let i=0;i<25;i++){const x=56+(i%5)*30,y=24+Math.floor(i/5)*30;s+='<rect x="'+x+'" y="'+y+'" width="26" height="26" rx="6" fill="'+(on.includes(i)?'var(--lf-t)':lv.includes(i)?'var(--lf)':'var(--card2)')+'"/>';}return s;})()+'<circle cx="222" cy="114" r="40" fill="var(--bg)" fill-opacity=".6" stroke="currentColor" stroke-width="9"/><path d="M252 144l32 32" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M204 115l13 13 23-26" fill="none" stroke="var(--ms)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ '<svg viewBox="0 0 320 200" aria-hidden="true"><path d="M70 128a90 90 0 0 1 180 0" fill="none" stroke="var(--card2)" stroke-width="22" stroke-linecap="round"/><path d="M70 128a90 90 0 0 1 120-85" fill="none" stroke="var(--act)" stroke-width="22" stroke-linecap="round"/><path d="M160 128l-42-44" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="160" cy="128" r="11" fill="currentColor"/>'+[0,1,2,3,4,5,6].map(i=>'<rect x="'+(57+i*30)+'" y="158" width="24" height="28" rx="7" fill="'+([1,3,5].includes(i)?'var(--act)':'var(--card2)')+'"/>').join('')+'</svg>',
+ '<svg viewBox="0 0 320 200" aria-hidden="true"><ellipse cx="160" cy="190" rx="124" ry="7" fill="currentColor" opacity=".08"/><path d="M40 48h240a12 12 0 0 1 12 12v20a16 16 0 0 0 0 32v20a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12v-20a16 16 0 0 0 0-32V60a12 12 0 0 1 12-12z" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>'+[0,1,2,3,4,5].map(i=>'<circle cx="'+(74+i*35)+'" cy="96" r="14" fill="'+([0,2,3].includes(i)?'var(--qn)':'var(--bg)')+'" stroke="'+([0,2,3].includes(i)?'none':'var(--line)')+'" stroke-width="3"/>').join('')+'<circle cx="262" cy="156" r="26" fill="var(--ms)"/><path d="M250 157l8 8 16-18" fill="none" stroke="var(--on-m)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'];
+const SLIDES=[{t:'Jogo ou Passo?',p:'Todo dia, uma resposta honesta: hoje vale jogar ou é melhor passar? O app olha seus limites, compara as loterias de hoje e mostra a chance real, sem promessas.'},
+ {t:'Um toque decide',p:'Toque em <b>Decidir por mim</b>. Se a resposta for Jogo, o app escolhe a loteria, quantos jogos e as dezenas, e mostra o preço, a chance de ganhar e a de não ganhar. Cada número vem com uma mensagem de esperança ou oração.'},
+ {t:'Ciência de verdade',p:'Ninguém prevê números: toda combinação tem a mesma chance. O app faz o que a matemática permite: confere se o sorteio é justo, testa as estratégias famosas e escolhe combinações que pouca gente joga, para você dividir menos o prêmio se ganhar.'},
+ {t:'Você no controle',p:'Você define quanto pode gastar por dia e por mês e em quantos dias da semana quer jogar. O app sorteia esses dias, nunca passa do limite e pode ser pausado quando quiser.'},
+ {t:'Apostar e conferir',p:'Copie os jogos e aposte no app ou site oficial da CAIXA. Depois toque em <b>Registrar aposta</b>: o app confere o resultado sozinho e mostra o que você ganhou e gastou.'},{setup:true}];
+let tourIdx=0,tourRe=false;
+function setupHTML(){const P=S.prefs;return '<h2>Seus limites</h2><p class="slide-p">Dá para mudar depois, em Ajustes.</p><div class="grade2">'+campoReais('tetoMensal','Teto do mês',P.tetoMensal,'t-')+campoReais('tetoDiario','Teto por dia',P.tetoDiario,'t-')+'</div><div class="campo"><label for="t-dias">Dias de jogo por semana</label><select class="inp" id="t-dias">'+[1,2,3,4,5,6,7].map(n=>'<option value="'+n+'"'+(n===P.diasSemana?' selected':'')+'>'+n+(n>1?' dias':' dia')+'</option>').join('')+'</select></div><div class="opcoes" role="radiogroup" aria-label="Objetivo"><label class="opc"><input type="radio" name="t-obj" value="qualquer"'+(P.objetivo!=='principal'?' checked':'')+'><span><b>Qualquer prêmio</b><span>Maior chance de ganhar alguma coisa.</span></span></label><label class="opc"><input type="radio" name="t-obj" value="principal"'+(P.objetivo==='principal'?' checked':'')+'><span><b>Prêmio principal</b><span>Maior chance do prêmio máximo.</span></span></label></div><label class="opc"><input type="checkbox" id="t-18"'+(P.maior18?' checked':'')+'><span><b>Tenho 18 anos ou mais</b><span>Apostar em loteria é só para maiores de idade.</span></span></label><p class="alerta" id="t-erro" hidden></p><button class="btn btn-1 w100" data-a="tour-ok">Começar</button><p class="mini">Esta é uma demonstração: concursos, preços e resultados são simulados. As chances são calculadas de verdade.</p>';}
+function abrirTour(re){fecharSheet();tourRe=re;tourIdx=0;const T=$('#tour');
+  T.innerHTML='<div class="tour-rolo" id="tour-rolo">'+SLIDES.map((s,i)=>'<section class="slide" aria-label="Passo '+(i+1)+' de '+SLIDES.length+'"><div class="slide-in">'+(s.setup?setupHTML():SV[i]+'<h2>'+s.t+'</h2><p class="slide-p">'+s.p+'</p>')+'</div></section>').join('')+'</div><div class="tour-pe"><div class="pts" aria-hidden="true">'+SLIDES.map(()=>'<i></i>').join('')+'</div><button class="btn" data-a="tour-pular">'+(re?'Fechar':'Pular')+'</button><button class="btn btn-1" data-a="tour-prox" id="tour-prox">Próximo</button></div>';
+  T.hidden=false;document.body.classList.add('travado');const r=$('#tour-rolo');r.addEventListener('scroll',()=>{const i=Math.round(r.scrollLeft/Math.max(1,r.clientWidth));if(i!==tourIdx){tourIdx=i;pontosTour();}},{passive:true});pontosTour();
+  setTimeout(()=>{const h=T.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}},60);}
+function irSlide(i){const r=$('#tour-rolo');if(!r)return;tourIdx=Math.max(0,Math.min(SLIDES.length-1,i));r.scrollTo({left:tourIdx*r.clientWidth,behavior:'smooth'});pontosTour();}
+function pontosTour(){$$('#tour .pts i').forEach((x,i)=>x.classList.toggle('on',i===tourIdx));const b=$('#tour-prox');if(b)b.hidden=tourIdx===SLIDES.length-1;}
+function fecharTour(){const T=$('#tour');T.hidden=true;T.innerHTML='';if($('#sheet').hidden)document.body.classList.remove('travado');}
+function concluirTour(){const err=t=>{const e=$('#t-erro');e.textContent=t;e.hidden=false;};if(!$('#t-18').checked)return err('Confirme que tem 18 anos ou mais para começar.');
+  const tm=reais($('#t-tetoMensal').value),td=reais($('#t-tetoDiario').value);if(tm==null||td==null||tm<0||td<0)return err('Confira os valores dos tetos.');
+  const P=S.prefs;P.tetoMensal=tm;P.tetoDiario=td;P.diasSemana=+$('#t-dias').value||3;const ob=$('input[name="t-obj"]:checked');P.objetivo=ob?ob.value:'qualquer';P.maior18=true;S.tour=true;invalidarHoje();salvar();fecharTour();
+  if(location.hash!=='#hoje')location.hash='#hoje';else renderTudo();toast('Tudo pronto. Toque em Decidir por mim.');}
+
+/* ---------- ações ---------- */
+const A={
+ decidir:()=>decidirAgora(null),'nao-bem':sheetNaoBem,
+ flag:el=>{fecharSheet();const f={};if(el.dataset.f!=='nada')f[el.dataset.f]=true;decidirAgora(f);},
+ 'ver-jogos':()=>{const D=hojeDec();if(D){D.visto=true;salvar();renderHoje();}},
+ copiar:copiarJogos,registrar:sheetRegistrar,'confirmar-registro':confirmarRegistro,
+ 'abrir-caixa':(el,e)=>{const D=hojeDec();if(!D||D.tipo!=='jogo')return;const ag=agora(),p=D.plano;if(ag.dia>p.dia||(ag.dia===p.dia&&ag.min>=p.fim)){e.preventDefault();abrir('<h2 id="sheet-t">Apostas encerradas</h2>','<p>As apostas do concurso '+p.num+' encerraram às '+J.hhmm(p.fim)+'.</p><button class="btn btn-1 w100" data-a="redecidir">Decidir de novo</button>');return;}toast('Aposte lá e volte para tocar em Registrar aposta.');},
+ outros:()=>{const D=hojeDec();if(!D||D.tipo!=='jogo'||S.apostas.some(a=>a.decisao===D.id))return;numerar(D);D.visto=true;salvar();renderHoje();toast('Novos números, mesma chance.');},
+ redecidir:()=>{fecharSheet();delete S.decisoes[chave(agora())];salvar();renderHoje();},
+ concurso:el=>sheetConcurso(el.dataset.id),fechar:fecharSheet,
+ ajuda:()=>abrir('<h2 id="sheet-t">Como usar: '+NOMEV[vista]+'</h2>','<ol class="passos">'+AJUDA[vista].map(x=>'<li>'+x+'</li>').join('')+'</ol><button class="btn w100" data-a="tour">Ver o tutorial completo</button>'),
+ lot:el=>{uiLot=el.dataset.k;renderLoterias();},hi:el=>{uiHi=el.dataset.k;renderHistorico();},
+ mod:el=>{const c=el.dataset.ctx,id=el.dataset.id;if(c==='ci'){uiCi=id;uiPop='';}else if(c==='res'){uiRes.id=id;uiRes.pag=1;uiRes.busca='';}else if(c==='sim'){uiSim.id=id;uiSim.out='';}render(vista);},
+ num:el=>sheetNumero(+el.dataset.x),
+ msg:el=>{const x=+el.dataset.x,m=MSG[x],D=hojeDec(),id=D&&D.plano?D.plano.id:'lotofacil';if(!m)return;abrir('<h2 id="sheet-t">Número '+J.dz2(x)+'</h2>','<ul class="msgs m-'+id+'"><li class="msg-l msg-g"><span class="bola">'+J.dz2(x)+'</span><p><span class="msg-tipo">'+tipoMsg(m[0])+'</span>'+esc(m[1])+'</p></li></ul><p class="mini">'+AVISO_MSG+'</p>');},
+ pop:()=>{const m=M[uiCi],inp=$('#pop-in');uiPop=inp.value;const v=lerNums(inp.value),e=validarJogo(m,v),out=$('#pop-out');if(e){out.innerHTML='<p class="alerta">'+esc(e)+'</p>';return;}
+   const r=J.popularidade(m,v,J.contextoPop(m,ciencia(uiCi).h.lista));out.innerHTML='<div class="pop-r"><span class="chip '+(r.nivel==='baixa'?'ok':r.nivel==='média'?'warn':'bad')+'">Popularidade '+r.nivel+'</span>'+(r.sinais.length?'<ul>'+r.sinais.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'<p>Nenhum padrão popular encontrado.</p>')+'<p class="mini">Chance de ganhar: igual à de qualquer outro jogo, 1 em '+J.nf(Number(J.C(m.N,m.d)))+'.</p></div>';},
+ teimN:el=>{uiTeimN=+el.dataset.n;renderCiencia();const t=$('#teimosinha');if(t)t.scrollIntoView({block:'start'});},
+ 'ir-teim':(el,e)=>{e.preventDefault();uiCi=el.dataset.id;if(location.hash==='#ciencia')renderCiencia();else location.hash='#ciencia';setTimeout(()=>{const t=$('#teimosinha');if(t)t.scrollIntoView({block:'start'});},80);},
+ upload:sheetUpload,'usar-arquivo':usarArquivo,
+ 'usar-sim':el=>{S.fonte[el.dataset.id]='sim';limpar();invalidarHoje();salvar();renderCiencia();toast('Voltei ao histórico simulado.');},
+ externo:sheetExterno,'confirmar-externo':confirmarExterno,'menu-aposta':el=>sheetMenuAposta(el.dataset.ap),
+ corrigir:el=>{const a=S.apostas.find(x=>x.id===el.dataset.ap);if(!a)return;const m=M[a.mod],erro=t=>{const e=$('#c-erro');e.textContent=t;e.hidden=false;};const val=reais($('#c-val').value);if(val==null||val<=0)return erro('Informe o valor pago.');
+   const js=[];for(let i=0;i<a.jogos.length;i++){const v=lerNums($('#c-j'+i).value),e=validarJogo(m,v);if(e)return erro('Jogo '+(i+1)+': '+e);js.push(v.sort((x,y)=>x-y));}
+   a.jogos=js;a.total=val;a.custoConcurso=Math.round(val/a.concursos.length);invalidarHoje();salvar();fecharSheet();render(vista);toast('Aposta corrigida.');},
+ excluir:el=>{if(!el.dataset.ok){el.dataset.ok='1';el.textContent='Toque de novo para excluir';return;}const id=el.dataset.ap;S.apostas=S.apostas.filter(a=>a.id!==id);S.removidas.push(id);salvar();fecharSheet();render(vista);toast('Aposta excluída.');},
+ 'sim-hoje':()=>{const D=hojeDec();if(!D||!D.jogos){toast('Ainda não há jogo sugerido hoje.');return;}uiSim.id=D.plano.id;uiSim.txt=D.jogos[0].map(J.dz2).join(' ');uiSim.out='';renderHistorico();},
+ 'sim-rodar':rodarSim,'res-mais':()=>{uiRes.pag++;renderHistorico();},
+ 'res-ver':el=>sheetResultado(el.dataset.id,+el.dataset.num,el.dataset.sim==='1'),
+ dias:el=>setPref('diasSemana',Math.max(1,Math.min(7,S.prefs.diasSemana+(+el.dataset.d)))),
+ backup:()=>copiar(JSON.stringify(S),'Backup copiado. Guarde num lugar seguro.'),
+ restaurar:()=>abrir('<h2 id="sheet-t">Restaurar backup</h2>','<p>Cole o texto do backup. Apostas repetidas não são duplicadas.</p><textarea class="inp area" id="rest-txt" rows="7" aria-label="Texto do backup"></textarea><p class="alerta" id="rest-erro" hidden></p><button class="btn btn-1 w100" data-a="restaurar-ok">Restaurar</button>'),
+ 'restaurar-ok':()=>{let o=null;try{o=JSON.parse($('#rest-txt').value);}catch(e){}if(!o||o.v!==1||!Array.isArray(o.apostas)){const e=$('#rest-erro');e.textContent='Este texto não é um backup válido.';e.hidden=false;return;}S=mesclar(S,o);limpar();salvar();fecharSheet();renderTudo();toast('Backup restaurado.');},
+ apagar:el=>{if(!el.dataset.ok){el.dataset.ok='1';el.textContent='Toque de novo para apagar tudo';return;}const sal=S.prefs.sal;S=normalizar(null);S.tour=true;S.prefs.sal=sal;for(const k of O){delete HR[k];try{localStorage.removeItem('jop-h-'+k);}catch(e){}}limpar();salvar();renderTudo();toast('Tudo apagado.');},
+ tour:()=>abrirTour(true),'tour-prox':()=>irSlide(tourIdx+1),'tour-pular':()=>{if(tourRe&&S.tour)fecharTour();else irSlide(SLIDES.length-1);},'tour-ok':concluirTour,
+ 'desligar-teste':()=>{S.vicio=false;S.cenario='agora';limpar();salvar();renderTudo();}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f)f(el,e);});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='rteim'){const D=hojeDec();if(D&&D.plano)$('#rval').value=J.nf(D.plano.custo*(+t.value||1)/100,2);return;}
+  if(t.id==='emod'){preencherExterno();return;}if(t.id==='up-arq'){processarArquivo();return;}if(t.id==='up-mod'){upTemp=null;const o=$('#up-out');if(o)o.innerHTML='';const f=$('#up-arq');if(f&&f.files&&f.files[0])processarArquivo();return;}
+  if(t.dataset.rec){const a=S.apostas.find(x=>x.id===t.dataset.rec);if(a){a.recebido=a.recebido||{};a.recebido[t.dataset.num]=t.checked;salvar();renderHistorico();}return;}
+  const k=t.dataset.k;if(!k)return;
+  if(k==='vicio'){S.vicio=t.checked;limpar();invalidarHoje();salvar();renderTudo();toast(S.vicio?'Globo viciado de teste ligado.':'Globo viciado desligado.');return;}
+  if(k==='cenario'){S.cenario=t.value;salvar();renderTudo();return;}
+  let v;if(t.type==='checkbox')v=t.checked;else if(t.dataset.tipo==='reais'){v=reais(t.value);if(v==null||v<0){toast('Valor inválido.');renderAjustes();return;}}else if(t.type==='range')v=+t.value;else v=t.value;
+  setPref(k,v);});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='meta'){const o=$('#meta-v');if(o)o.textContent=t.value+'%';}
+  if(t.id==='res-busca'){uiRes.busca=t.value.replace(/\D/g,'');uiRes.pag=1;renderHistorico();const n=$('#res-busca');if(n){n.focus();const l=n.value.length;try{n.setSelectionRange(l,l);}catch(x){}}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sheet').hidden)fecharSheet();else if(!$('#tour').hidden&&S.tour)fecharTour();}
+  if(!$('#tour').hidden&&$('#sheet').hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')){if(e.key==='ArrowRight')irSlide(tourIdx+1);if(e.key==='ArrowLeft')irSlide(tourIdx-1);}
+  if(e.key==='Enter'&&e.target&&e.target.id==='pop-in')A.pop();});
+window.addEventListener('hashchange',rota);
+const atualizar=()=>{if(document.hidden||vista!=='hoje'||!$('#sheet').hidden||!$('#tour').hidden||$('#v-hoje details[open]'))return;renderHoje();};
+setInterval(atualizar,60000);document.addEventListener('visibilitychange',atualizar);
+
+/* ---------- início ---------- */
+const teste=/[?&]teste=([\w-]+)/.exec(location.search);
+if(teste){S.tour=true;S.prefs.maior18=true;S.prefs.distribuicao='primeiros';S.cenario='manha';if(teste[1].indexOf('vicio')>=0)S.vicio=true;}
+rota();renderFaixa();
+if(teste&&teste[1].indexOf('decidir')>=0){decidirAgora(null);const D=hojeDec();if(D&&D.tipo==='jogo'){D.visto=true;renderHoje();}}
+if(!S.tour)abrirTour(false);
+setTimeout(()=>nuvem.iniciar(),0);
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'){try{const tinha=!!navigator.serviceWorker.controller;let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!rec){rec=true;location.reload();}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});}catch(e){}}
+</script>
+</body>
+</html>
