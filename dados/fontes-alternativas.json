@@ -1,0 +1,531 @@
+{
+ "inicio": "2026-12-04T13:43:52.662Z",
+ "fontes": {
+  "valorfinal": {
+   "nome": "ValorFinal (dataset aberto, CC BY 4.0)",
+   "tipo": "historico",
+   "modalidades": {
+    "megasena": {
+     "url": "https://valorfinal.com.br/data/megasena-historico.json",
+     "http": 200,
+     "tipo": "application/json",
+     "cors": "*",
+     "servidor": "cloudflare",
+     "bytes": 119997,
+     "ms": 251,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3094,
+      "data": "2026-12-03",
+      "dezenas": [
+       1,
+       9,
+       17,
+       22,
+       28,
+       53
+      ]
+     },
+     "conferencia2500": "confere"
+    },
+    "lotofacil": {
+     "url": "https://valorfinal.com.br/data/lotofacil-historico.json",
+     "http": 200,
+     "tipo": "application/json",
+     "cors": "*",
+     "servidor": "cloudflare",
+     "bytes": 235975,
+     "ms": 111,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3845,
+      "data": "2026-12-03",
+      "dezenas": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       11,
+       13,
+       14,
+       17,
+       20,
+       21,
+       23,
+       25
+      ]
+     }
+    },
+    "quina": {
+     "url": "https://valorfinal.com.br/data/quina-historico.json",
+     "http": 200,
+     "tipo": "application/json",
+     "cors": "*",
+     "servidor": "cloudflare",
+     "bytes": 260516,
+     "ms": 115,
+     "erro": null,
+     "ultimo": {
+      "concurso": 7177,
+      "data": "2026-12-03",
+      "dezenas": [
+       34,
+       49,
+       50,
+       59,
+       71
+      ]
+     }
+    }
+   }
+  },
+  "guidi": {
+   "nome": "API guidi.dev.br",
+   "tipo": "ultimo",
+   "modalidades": {
+    "megasena": {
+     "url": "https://api.guidi.dev.br/loteria/megasena/ultimo",
+     "http": 403,
+     "tipo": "text/html; charset=UTF-8",
+     "cors": null,
+     "servidor": "cloudflare",
+     "bytes": 4547,
+     "ms": 163,
+     "erro": null,
+     "amostra": "Attention Required! | Cloudflare body{margin:0;padding:0} if (!navigator.cookieEnabled) { window.addEventListener('DOMContentLoaded', function () { var cookieEl = document.getElementById('cookie-alert"
+    },
+    "lotofacil": {
+     "url": "https://api.guidi.dev.br/loteria/lotofacil/ultimo",
+     "http": 403,
+     "tipo": "text/html; charset=UTF-8",
+     "cors": null,
+     "servidor": "cloudflare",
+     "bytes": 4547,
+     "ms": 23,
+     "erro": null,
+     "amostra": "Attention Required! | Cloudflare body{margin:0;padding:0} if (!navigator.cookieEnabled) { window.addEventListener('DOMContentLoaded', function () { var cookieEl = document.getElementById('cookie-alert"
+    },
+    "quina": {
+     "url": "https://api.guidi.dev.br/loteria/quina/ultimo",
+     "http": 403,
+     "tipo": "text/html; charset=UTF-8",
+     "cors": null,
+     "servidor": "cloudflare",
+     "bytes": 4547,
+     "ms": 26,
+     "erro": null,
+     "amostra": "Attention Required! | Cloudflare body{margin:0;padding:0} if (!navigator.cookieEnabled) { window.addEventListener('DOMContentLoaded', function () { var cookieEl = document.getElementById('cookie-alert"
+    }
+   }
+  },
+  "eitchtee": {
+   "nome": "loterias.json (eitchtee, GitHub)",
+   "tipo": "historico",
+   "modalidades": {
+    "megasena": {
+     "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/mega-sena.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 471818,
+     "ms": 95,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3091,
+      "data": "26/11/2026",
+      "dezenas": [
+       4,
+       19,
+       22,
+       23,
+       28,
+       37
+      ]
+     },
+     "conferencia2500": "confere"
+    },
+    "lotofacil": {
+     "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/lotofacil.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 1001135,
+     "ms": 86,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3840,
+      "data": "27/11/2026",
+      "dezenas": [
+       1,
+       2,
+       5,
+       6,
+       7,
+       8,
+       9,
+       12,
+       13,
+       14,
+       15,
+       17,
+       18,
+       23,
+       25
+      ]
+     }
+    },
+    "quina": {
+     "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/quina.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 1010147,
+     "ms": 91,
+     "erro": null,
+     "ultimo": {
+      "concurso": 7172,
+      "data": "19/11/2026",
+      "dezenas": [
+       4,
+       11,
+       40,
+       45,
+       48
+      ]
+     }
+    }
+   }
+  },
+  "guilhermeasn": {
+   "nome": "loteria.json (guilhermeasn, GitHub)",
+   "tipo": "historico",
+   "modalidades": {
+    "megasena": {
+     "url": "https://raw.githubusercontent.com/guilhermeasn/loteria.json/master/data/megasena.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 107977,
+     "ms": 99,
+     "erro": null,
+     "ultimo": {
+      "concurso": 2797,
+      "data": null,
+      "dezenas": [
+       1,
+       3,
+       15,
+       25,
+       45,
+       52
+      ]
+     },
+     "conferencia2500": "confere"
+    },
+    "lotofacil": {
+     "url": "https://raw.githubusercontent.com/guilhermeasn/loteria.json/master/data/lotofacil.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 271558,
+     "ms": 86,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3246,
+      "data": null,
+      "dezenas": [
+       4,
+       6,
+       7,
+       8,
+       10,
+       14,
+       15,
+       16,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25
+      ]
+     }
+    },
+    "quina": {
+     "url": "https://raw.githubusercontent.com/guilhermeasn/loteria.json/master/data/quina.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 222750,
+     "ms": 89,
+     "erro": null,
+     "ultimo": {
+      "concurso": 6584,
+      "data": null,
+      "dezenas": [
+       5,
+       13,
+       58,
+       72,
+       80
+      ]
+     }
+    }
+   }
+  },
+  "maickon": {
+   "nome": "free-apiloterias (maickon, GitHub)",
+   "tipo": "ultimo",
+   "modalidades": {
+    "megasena": {
+     "url": "https://raw.githubusercontent.com/maickon/free-apiloterias/refs/heads/master/database/megasena/_ultimo.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 1445,
+     "ms": 10,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3091,
+      "data": "26/11/2026",
+      "dezenas": [
+       4,
+       19,
+       22,
+       23,
+       28,
+       37
+      ]
+     }
+    },
+    "lotofacil": {
+     "url": "https://raw.githubusercontent.com/maickon/free-apiloterias/refs/heads/master/database/lotofacil/_ultimo.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 1741,
+     "ms": 14,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3839,
+      "data": "26/11/2026",
+      "dezenas": [
+       1,
+       3,
+       4,
+       5,
+       7,
+       8,
+       9,
+       10,
+       12,
+       14,
+       15,
+       18,
+       19,
+       21,
+       24
+      ]
+     }
+    },
+    "quina": {
+     "url": "https://raw.githubusercontent.com/maickon/free-apiloterias/refs/heads/master/database/quina/_ultimo.json",
+     "http": 200,
+     "tipo": "text/plain; charset=utf-8",
+     "cors": "*",
+     "servidor": null,
+     "bytes": 1514,
+     "ms": 47,
+     "erro": null,
+     "ultimo": {
+      "concurso": 7172,
+      "data": "19/11/2026",
+      "dezenas": [
+       4,
+       11,
+       40,
+       45,
+       48
+      ]
+     }
+    }
+   }
+  },
+  "gutoalves": {
+   "nome": "loteriascaixa-api (Heroku)",
+   "tipo": "ultimo",
+   "modalidades": {
+    "megasena": {
+     "url": "https://loteriascaixa-api.herokuapp.com/api/megasena/latest",
+     "http": 200,
+     "tipo": "application/json",
+     "cors": "*",
+     "servidor": "Heroku",
+     "bytes": 840,
+     "ms": 60,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3094,
+      "data": "03/12/2026",
+      "dezenas": [
+       1,
+       9,
+       17,
+       22,
+       28,
+       53
+      ]
+     }
+    },
+    "lotofacil": {
+     "url": "https://loteriascaixa-api.herokuapp.com/api/lotofacil/latest",
+     "http": 200,
+     "tipo": "application/json",
+     "cors": "*",
+     "servidor": "Heroku",
+     "bytes": 1081,
+     "ms": 30,
+     "erro": null,
+     "ultimo": {
+      "concurso": 3845,
+      "data": "03/12/2026",
+      "dezenas": [
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       11,
+       13,
+       14,
+       17,
+       20,
+       21,
+       23,
+       25
+      ]
+     }
+    },
+    "quina": {
+     "url": "https://loteriascaixa-api.herokuapp.com/api/quina/latest",
+     "http": 200,
+     "tipo": "application/json",
+     "cors": "*",
+     "servidor": "Heroku",
+     "bytes": 892,
+     "ms": 27,
+     "erro": null,
+     "ultimo": {
+      "concurso": 7177,
+      "data": "03/12/2026",
+      "dezenas": [
+       34,
+       49,
+       50,
+       59,
+       71
+      ]
+     }
+    }
+   }
+  }
+ },
+ "concordancia": {
+  "megasena": [
+   {
+    "concurso": 2797,
+    "fontes": [
+     "guilhermeasn"
+    ],
+    "iguais": true
+   },
+   {
+    "concurso": 3091,
+    "fontes": [
+     "eitchtee",
+     "maickon"
+    ],
+    "iguais": true
+   },
+   {
+    "concurso": 3094,
+    "fontes": [
+     "valorfinal",
+     "gutoalves"
+    ],
+    "iguais": true
+   }
+  ],
+  "lotofacil": [
+   {
+    "concurso": 3246,
+    "fontes": [
+     "guilhermeasn"
+    ],
+    "iguais": true
+   },
+   {
+    "concurso": 3839,
+    "fontes": [
+     "maickon"
+    ],
+    "iguais": true
+   },
+   {
+    "concurso": 3840,
+    "fontes": [
+     "eitchtee"
+    ],
+    "iguais": true
+   },
+   {
+    "concurso": 3845,
+    "fontes": [
+     "valorfinal",
+     "gutoalves"
+    ],
+    "iguais": true
+   }
+  ],
+  "quina": [
+   {
+    "concurso": 6584,
+    "fontes": [
+     "guilhermeasn"
+    ],
+    "iguais": true
+   },
+   {
+    "concurso": 7172,
+    "fontes": [
+     "eitchtee",
+     "maickon"
+    ],
+    "iguais": true
+   },
+   {
+    "concurso": 7177,
+    "fontes": [
+     "valorfinal",
+     "gutoalves"
+    ],
+    "iguais": true
+   }
+  ]
+ },
+ "fim": "2026-12-04T13:44:03.123Z"
+}

@@ -1,20 +1,20 @@
 {
  "versao": 1,
- "atualizadoEm": "2026-12-04T13:31:11.730Z",
+ "atualizadoEm": "2026-12-04T13:43:46.410Z",
  "modalidades": {
   "megasena": {
    "ok": false,
-   "falhaEm": "2026-12-04T13:31:11.730Z",
+   "falhaEm": "2026-12-04T13:43:46.410Z",
    "motivo": "HTTP 403"
   },
   "lotofacil": {
    "ok": false,
-   "falhaEm": "2026-12-04T13:31:11.730Z",
+   "falhaEm": "2026-12-04T13:43:46.410Z",
    "motivo": "HTTP 403"
   },
   "quina": {
    "ok": false,
-   "falhaEm": "2026-12-04T13:31:11.730Z",
+   "falhaEm": "2026-12-04T13:43:46.410Z",
    "motivo": "HTTP 403"
   }
  }
