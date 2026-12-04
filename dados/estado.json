@@ -1,21 +1,253 @@
 {
- "versao": 1,
- "atualizadoEm": "2026-12-04T13:43:46.410Z",
+ "versao": 2,
+ "atualizadoEm": "2026-12-04T21:24:31.282Z",
+ "fontes": {
+  "caixa": {
+   "nome": "CAIXA (oficial)",
+   "ok": false
+  },
+  "api": {
+   "nome": "API Loterias CAIXA (loteriascaixa-api)",
+   "ok": true
+  },
+  "valorfinal": {
+   "nome": "ValorFinal (CC BY 4.0)",
+   "ok": true
+  },
+  "eitchtee": {
+   "nome": "loterias.json (eitchtee)",
+   "ok": true
+  }
+ },
  "modalidades": {
   "megasena": {
-   "ok": false,
-   "falhaEm": "2026-12-04T13:43:46.410Z",
-   "motivo": "HTTP 403"
+   "ok": true,
+   "ultimo": {
+    "concurso": 3094,
+    "data": "2026-12-03",
+    "dezenas": [
+     1,
+     9,
+     17,
+     22,
+     28,
+     53
+    ],
+    "fontes": [
+     "valorfinal",
+     "api"
+    ],
+    "conferido": true,
+    "ordem": [
+     53,
+     9,
+     17,
+     22,
+     1,
+     28
+    ],
+    "acumulou": true,
+    "premiacao": [
+     {
+      "acertos": 6,
+      "descricao": "6 acertos",
+      "ganhadores": 0,
+      "valor": 0
+     },
+     {
+      "acertos": 5,
+      "descricao": "5 acertos",
+      "ganhadores": 98,
+      "valor": 20333.05
+     },
+     {
+      "acertos": 4,
+      "descricao": "4 acertos",
+      "ganhadores": 5748,
+      "valor": 495.23
+     }
+    ]
+   },
+   "proximo": {
+    "concurso": 3095,
+    "data": "2026-12-06",
+    "estimativa": 130000000,
+    "fonte": "api"
+   },
+   "historico": {
+    "de": 1,
+    "ate": 3094,
+    "total": 3094,
+    "conferidos": 1,
+    "umaFonte": 3093,
+    "divergentes": 0
+   },
+   "conflitos": [],
+   "alertas": []
   },
   "lotofacil": {
-   "ok": false,
-   "falhaEm": "2026-12-04T13:43:46.410Z",
-   "motivo": "HTTP 403"
+   "ok": true,
+   "ultimo": {
+    "concurso": 3845,
+    "data": "2026-12-03",
+    "dezenas": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     14,
+     17,
+     20,
+     21,
+     23,
+     25
+    ],
+    "fontes": [
+     "valorfinal",
+     "api"
+    ],
+    "conferido": true,
+    "ordem": [
+     6,
+     11,
+     2,
+     23,
+     25,
+     17,
+     5,
+     21,
+     20,
+     4,
+     14,
+     8,
+     7,
+     3,
+     13
+    ],
+    "acumulou": true,
+    "premiacao": [
+     {
+      "acertos": 15,
+      "descricao": "15 acertos",
+      "ganhadores": 0,
+      "valor": 0
+     },
+     {
+      "acertos": 14,
+      "descricao": "14 acertos",
+      "ganhadores": 229,
+      "valor": 1907.43
+     },
+     {
+      "acertos": 13,
+      "descricao": "13 acertos",
+      "ganhadores": 8821,
+      "valor": 35
+     },
+     {
+      "acertos": 12,
+      "descricao": "12 acertos",
+      "ganhadores": 105174,
+      "valor": 14
+     },
+     {
+      "acertos": 11,
+      "descricao": "11 acertos",
+      "ganhadores": 553251,
+      "valor": 7
+     }
+    ]
+   },
+   "proximo": {
+    "concurso": 3846,
+    "data": "2026-12-04",
+    "estimativa": 5000000,
+    "fonte": "api"
+   },
+   "historico": {
+    "de": 1,
+    "ate": 3845,
+    "total": 3845,
+    "conferidos": 1,
+    "umaFonte": 3844,
+    "divergentes": 0
+   },
+   "conflitos": [],
+   "alertas": []
   },
   "quina": {
-   "ok": false,
-   "falhaEm": "2026-12-04T13:43:46.410Z",
-   "motivo": "HTTP 403"
+   "ok": true,
+   "ultimo": {
+    "concurso": 7177,
+    "data": "2026-12-03",
+    "dezenas": [
+     34,
+     49,
+     50,
+     59,
+     71
+    ],
+    "fontes": [
+     "valorfinal",
+     "api"
+    ],
+    "conferido": true,
+    "ordem": [
+     50,
+     34,
+     49,
+     59,
+     71
+    ],
+    "acumulou": true,
+    "premiacao": [
+     {
+      "acertos": 5,
+      "descricao": "5 acertos",
+      "ganhadores": 0,
+      "valor": 0
+     },
+     {
+      "acertos": 4,
+      "descricao": "4 acertos",
+      "ganhadores": 13,
+      "valor": 22601.33
+     },
+     {
+      "acertos": 3,
+      "descricao": "3 acertos",
+      "ganhadores": 1583,
+      "valor": 176.76
+     },
+     {
+      "acertos": 2,
+      "descricao": "2 acertos",
+      "ganhadores": 45706,
+      "valor": 6.12
+     }
+    ]
+   },
+   "proximo": {
+    "concurso": 7178,
+    "data": "2026-12-04",
+    "estimativa": 3300000,
+    "fonte": "api"
+   },
+   "historico": {
+    "de": 1,
+    "ate": 7177,
+    "total": 7177,
+    "conferidos": 1,
+    "umaFonte": 7176,
+    "divergentes": 0
+   },
+   "conflitos": [],
+   "alertas": []
   }
  }
 }
