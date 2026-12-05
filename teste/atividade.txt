@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{ee5ac3b u0 io.github.wsqm1990collab.jogooupasso/.Principal t8}

@@ -1,0 +1,4 @@
+package: name='io.github.wsqm1990collab.jogooupasso' versionCode='2' versionName='1.0.2' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+targetSdkVersion:'34'
+application-label:'Jogo ou Passo?'
+-rw-r--r-- 1 runner runner 239103 Dec  5 10:49 JogoOuPasso.apk

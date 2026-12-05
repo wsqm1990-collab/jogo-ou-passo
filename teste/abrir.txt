@@ -1,0 +1,7 @@
+Starting: Intent { cmp=io.github.wsqm1990collab.jogooupasso/.Principal }
+Status: ok
+LaunchState: COLD
+Activity: io.github.wsqm1990collab.jogooupasso/.Principal
+TotalTime: 2986
+WaitTime: 2992
+Complete

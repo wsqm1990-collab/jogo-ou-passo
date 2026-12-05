@@ -1,0 +1,13 @@
+12-05 10:52:05.887   521   552 I ActivityManager: Start proc 3490:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.wsqm1990collab.jogooupasso/org.chromium.content.app.SandboxedProcessService0:0}
+12-05 10:52:06.013  3282  3493 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-05 10:52:06.202   521   552 I ActivityManager: Start proc 3533:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-05 10:52:06.315  3490  3490 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-05 10:52:08.364  3533  3669 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-05 10:52:09.555  3282  3282 I JOP     : carregada https://wsqm1990-collab.github.io/jogo-ou-passo/
+12-05 10:52:35.630  4341  5086 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@6fb485
+12-05 10:52:37.765  5347  5347 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-05 10:52:37.781  5347  5347 I AndroidRuntime: Using default boot image
+12-05 10:52:37.781  5347  5347 I AndroidRuntime: Leaving lock profiling enabled
+12-05 10:52:37.890  5347  5347 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-05 10:52:37.959  5347  5347 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 10:52:39.222  5347  5347 D AndroidRuntime: Shutting down VM
