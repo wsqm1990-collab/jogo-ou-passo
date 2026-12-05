@@ -4,10 +4,10 @@ App independente que decide, todo dia, se vale jogar ou passar nas Loterias CAIX
 
 ## Instalar no celular
 
-- **Android (Chrome):** abra https://wsqm1990-collab.github.io/jogo-ou-passo/ e toque em **Instalar app** (ou menu ⋮ → *Adicionar à tela inicial*).
-- **iPad/iPhone (Safari):** abra o mesmo endereço, toque em **Compartilhar** → *Adicionar à Tela de Início*.
+- **Android:** abra no celular https://github.com/wsqm1990-collab/jogo-ou-passo/releases/latest/download/JogoOuPasso.apk e abra o arquivo baixado. Na primeira vez, o Android pede para permitir instalações pelo Chrome. O APK só abre o site do app, então ele se atualiza sozinho; não é preciso baixar de novo.
+- **iPad/iPhone (Safari):** abra https://wsqm1990-collab.github.io/jogo-ou-passo/, toque em **Compartilhar** → *Adicionar à Tela de Início*.
 
-O app abre sem internet e se atualiza sozinho quando sai uma versão nova. Os dados pessoais (limites, apostas) ficam no próprio aparelho; para levar a outro aparelho, use *Ajustes → Copiar backup*.
+O app abre sem internet depois da primeira vez e se atualiza sozinho quando sai uma versão nova. Os dados pessoais (limites, apostas) ficam no próprio aparelho; para levar a outro aparelho, use *Ajustes → Copiar backup*.
 
 ## De onde vêm os resultados
 
@@ -40,6 +40,7 @@ O próximo concurso de cada loteria vem sempre dos resultados publicados. Feriad
 | Calendário especial | `coleta/calendario.json` | Datas e horários fora da regra (feriados, Mega da Virada). |
 | Agendamento | `.github/workflows/dados.yml` | A cada 20 min depois dos sorteios (21h–23h40 de seg a sex; 11h–13h40 aos domingos) e a cada 3 h no resto do tempo. Também roda a cada mudança e pelo botão *Run workflow*. |
 | App | `site/index.html` | O app instalável (PWA): tutorial, decisão do dia, ciência, histórico e ajustes. Tem modo demonstração em *Ajustes*. |
+| App Android | `android/` e `.github/workflows/android.yml` | Janela nativa que abre o site (WebView). A cada mudança em `android/`, o GitHub monta o APK, abre num Android de teste e publica em *Releases*. A chave que assina o APK fica num rascunho de release (`chave-do-app`), visível só para quem administra o repositório: não apague, senão o APK novo não instala por cima do antigo. Registro e telas do teste: ramo `android-registro`. |
 
 ### Arquivos gerados (branch `gh-pages`, pasta `dados/`)
 
