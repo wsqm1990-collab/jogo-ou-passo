@@ -380,7 +380,10 @@ const esperando=()=>!ARTEFATO&&!S.prefs.demo&&!DADOS.pronto&&(DADOS.carregando||
 const demo=()=>!real()&&!esperando();
 const falhouReal=()=>!ARTEFATO&&!S.prefs.demo&&!DADOS.pronto&&!DADOS.carregando&&!DADOS.primeira;
 let renderPendente=false;
-function aoMudarDados(){limpar();if($('#sheet').hidden&&$('#tour').hidden)renderTudo();else renderPendente=true;
+function aoMudarDados(){limpar();
+  // um 'Não sei' é provisório: quando chegam dados novos, a decisão de hoje fica livre para ser refeita
+  if(real()){const k=chave(agora()),D=S.decisoes[k];if(D&&D.tipo==='naosei'){delete S.decisoes[k];salvar();}}
+  if($('#sheet').hidden&&$('#tour').hidden)renderTudo();else renderPendente=true;
   if(real()&&S.tour&&!S.avisoReal){S.avisoReal=1;salvar();toast('Agora com os resultados reais, que se atualizam sozinhos.');}}
 function dadosEng(){if(!real())return undefined;const o={};for(const k of O){const r=DADOS.R[k];o[k]=r&&r.proximo?{proximoNum:r.proximo.num,est:r.proximo.est,calc:!!r.proximo.calc}:{};}return o;}
 const apostasModo=()=>S.apostas.filter(a=>!!a.real===real());
