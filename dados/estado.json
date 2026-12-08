@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-08T08:56:46.106Z",
+ "atualizadoEm": "2026-12-08T11:34:22.732Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -8,7 +8,8 @@
   },
   "api": {
    "nome": "API Loterias CAIXA (loteriascaixa-api)",
-   "ok": true
+   "ok": true,
+   "parada": true
   },
   "valorfinal": {
    "nome": "ValorFinal (CC BY 4.0)",
@@ -41,7 +42,12 @@
     "acumulou": null,
     "premiacao": null
    },
-   "proximo": null,
+   "proximo": {
+    "concurso": 3096,
+    "data": "2026-12-08",
+    "estimativa": null,
+    "fonte": "calendario"
+   },
    "historico": {
     "de": 1,
     "ate": 3095,
@@ -52,7 +58,8 @@
    },
    "conflitos": [],
    "alertas": [
-    "API aberta sem o concurso 3095 (HTTP 404)"
+    "API aberta sem o concurso 3095 (HTTP 404)",
+    "API aberta parada no concurso 3094"
    ]
   },
   "lotofacil": {
@@ -85,7 +92,12 @@
     "acumulou": null,
     "premiacao": null
    },
-   "proximo": null,
+   "proximo": {
+    "concurso": 3849,
+    "data": "2026-12-08",
+    "estimativa": null,
+    "fonte": "calendario"
+   },
    "historico": {
     "de": 1,
     "ate": 3848,
@@ -97,7 +109,8 @@
    "conflitos": [],
    "alertas": [
     "API aberta sem o concurso 3847 (HTTP 404)",
-    "API aberta sem o concurso 3848 (HTTP 404)"
+    "API aberta sem o concurso 3848 (HTTP 404)",
+    "API aberta parada no concurso 3846"
    ]
   },
   "quina": {
@@ -120,7 +133,12 @@
     "acumulou": null,
     "premiacao": null
    },
-   "proximo": null,
+   "proximo": {
+    "concurso": 7181,
+    "data": "2026-12-08",
+    "estimativa": null,
+    "fonte": "calendario"
+   },
    "historico": {
     "de": 1,
     "ate": 7180,
@@ -132,7 +150,8 @@
    "conflitos": [],
    "alertas": [
     "API aberta sem o concurso 7179 (HTTP 404)",
-    "API aberta sem o concurso 7180 (HTTP 404)"
+    "API aberta sem o concurso 7180 (HTTP 404)",
+    "API aberta parada no concurso 7178"
    ]
   }
  },
