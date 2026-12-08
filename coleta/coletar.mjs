@@ -5,6 +5,9 @@
 // Node 20+, sem dependências.  Uso: node coleta/coletar.mjs <pasta-de-saída>
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+// o mesmo motor do app (calendário com domingos, feriados e Mega da Virada)
+const J = createRequire(import.meta.url)('../app/engine.js');
 
 const SAIDA = process.argv[2] || 'saida';
 const UA = 'JogoOuPasso/0.2 (app pessoal; +https://github.com/wsqm1990-collab/jogo-ou-passo)';
@@ -85,9 +88,12 @@ async function main() {
   await mkdir(SAIDA, { recursive: true });
   const ler = async f => { try { return JSON.parse(await readFile(path.join(SAIDA, f), 'utf8')); } catch { return null; } };
   const anterior = await ler('estado.json');
+  let calendario = null;
+  try { calendario = JSON.parse(await readFile(new URL('./calendario.json', import.meta.url), 'utf8')); J.definirCalendario(calendario); } catch (e) { console.error('calendário especial:', e.message); }
   const agora = new Date().toISOString();
   const estado = { versao: 2, atualizadoEm: agora, fontes: {}, modalidades: {} };
   const teste = { inicio: agora, fontes: {} };
+  let apiParada = false;
 
   for (const mod of Object.keys(MODS)) {
     const m = MODS[mod], mapa = new Map(), conflitos = [], alertas = [];
@@ -134,13 +140,21 @@ async function main() {
 
     const ult = lista[lista.length - 1];
     const det = [uCx, uApi].find(u => u && u.num === ult.num) || null;   // premiação e próximo concurso
-    const prox = (uCx && uCx.proximo && uCx.proximo.concurso) ? { ...uCx.proximo, fonte: 'caixa' } : (uApi && uApi.proximo && uApi.proximo.concurso ? { ...uApi.proximo, fonte: 'api' } : null);
+    // próximo concurso: da CAIXA ou da API só quando é exatamente o seguinte ao último resultado;
+    // se a fonte estiver parada, vem do calendário (regra de 2026 + datas especiais)
+    let prox = [[uCx, 'caixa'], [uApi, 'api']].map(([u, f]) => (u && u.proximo && u.proximo.concurso === ult.num + 1 ? { ...u.proximo, fonte: f } : null)).find(Boolean) || null;
+    if (!prox && ult.data) {
+      let d = J.deIso(ult.data);
+      for (let i = 0; i < 90; i++) { d++; if (J.ehSorteio(J.MODS[mod], d)) break; }
+      prox = { concurso: ult.num + 1, data: J.isoDia(d), estimativa: null, fonte: 'calendario' };
+    }
+    if (uApi && uApi.num < ult.num) { alertas.push(`API aberta parada no concurso ${uApi.num}`); apiParada = true; }
     const confer = lista.filter(e => e.fontes.length >= 2).length;
     estado.modalidades[mod] = {
       ok: true,
       ultimo: { concurso: ult.num, data: ult.data, dezenas: ult.dz, fontes: ult.fontes, conferido: ult.fontes.length >= 2,
         ordem: det && det.ordem ? det.ordem.map(Number) : null, acumulou: det ? det.acumulou : null, premiacao: rateio[ult.num] || null },
-      proximo: prox && prox.concurso > ult.num ? prox : null,
+      proximo: prox,
       historico: { de: lista[0].num, ate: ult.num, total: lista.length, conferidos: confer, umaFonte: lista.length - confer, divergentes: conflitos.length },
       conflitos: conflitos.slice(-20), alertas
     };
@@ -152,8 +166,9 @@ async function main() {
     const chaves = Object.keys(rateio).map(Number).sort((a, b) => b - a).slice(0, 400);
     await writeFile(path.join(SAIDA, `rateio-${mod}.json`), JSON.stringify(Object.fromEntries(chaves.map(k => [k, rateio[k]]))));
   }
-  try { estado.calendario = JSON.parse(await readFile(new URL('./calendario.json', import.meta.url), 'utf8')); } catch (e) { console.error('calendário especial:', e.message); }
+  if (calendario) estado.calendario = calendario;
   for (const [fid, f] of Object.entries(FONTES)) estado.fontes[fid] = { nome: f.nome, ok: Object.values(teste.fontes[fid].modalidades).some(x => x.http === 200) };
+  if (apiParada) estado.fontes.api.parada = true;
   teste.fim = new Date().toISOString();
   await writeFile(path.join(SAIDA, 'estado.json'), JSON.stringify(estado, null, 1));
   await writeFile(path.join(SAIDA, 'teste-fontes.json'), JSON.stringify(teste, null, 1));

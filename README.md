@@ -22,7 +22,7 @@ A CAIXA recusa consultas automáticas vindas dos servidores do GitHub, então o 
 
 Um concurso só conta como **conferido** quando duas fontes trazem exatamente as mesmas dezenas. Se as fontes discordam, o concurso fica de fora e a divergência é registrada. A fonte primária é sempre a CAIXA.
 
-Se o robô atrasar, o próprio app busca o último resultado direto na API aberta e avisa que aquele dado ainda tem uma fonte só.
+Se o robô atrasar, o próprio app busca o último resultado direto na API aberta e avisa que aquele dado ainda tem uma fonte só. Se a fonte do próximo concurso parar, o robô (e o próprio app) calcula o próximo concurso pelo calendário da CAIXA a partir do último resultado; só o prêmio estimado fica "a divulgar".
 
 ## Calendário
 
@@ -39,6 +39,7 @@ O próximo concurso de cada loteria vem sempre dos resultados publicados. Feriad
 | Robô de dados | `coleta/coletar.mjs` | Node 20+, sem dependências. Lê as fontes, confere, valida e grava JSON. |
 | Calendário especial | `coleta/calendario.json` | Datas e horários fora da regra (feriados, Mega da Virada). |
 | Agendamento | `.github/workflows/dados.yml` | A cada 20 min depois dos sorteios (21h–23h40 de seg a sex; 11h–13h40 aos domingos) e a cada 3 h no resto do tempo. Também roda a cada mudança e pelo botão *Run workflow*. |
+| Código do app | `app/` | `engine.js` (cálculos, calendário e decisão), `app.html` (telas), `sw.template.js` (funcionar sem internet), `test.js` (testes: `node app/test.js`) e `build.py` (monta `site/index.html` e `site/sw.js`: `python3 app/build.py`). |
 | App | `site/index.html` | O app instalável (PWA): tutorial, decisão do dia, ciência, histórico e ajustes. Tem modo demonstração em *Ajustes*. |
 | App Android | `android/` e `.github/workflows/android.yml` | Janela nativa que abre o site (WebView). A cada mudança em `android/`, o GitHub monta o APK, abre num Android de teste e publica em *Releases*. A chave que assina o APK fica num rascunho de release (`chave-do-app`), visível só para quem administra o repositório: não apague, senão o APK novo não instala por cima do antigo. Registro e telas do teste: ramo `android-registro`. |
 

@@ -516,7 +516,9 @@ function diasSorteados(pref,dia){if(pref.distribuicao!=='sortear')return null;co
 function concursosDoDia(ag,cen,dados){return ORDEM.map(id=>{const m=MODS[id],d=sorteioDoDiaAposta(m,ag.dia);
   if(d==null){const px=proximosConcursos(m,ag,1)[0]||null;return{id,hoje:false,prox:px};}
   const c=Object.assign(infoConcurso(m,d),{hoje:true,preco:m.preco,est:null,ok:true,motivo:''});
-  if(dados){const r=dados[id]||{};if(r.proximoNum===c.num)c.est=r.est!=null?r.est:null;
+  if(dados){const r=dados[id]||{},dif=r.proximoNum?c.num-r.proximoNum:-1;
+    if(dif===0){c.est=r.est!=null?r.est:null;if(r.calc)c.calendario=true;}
+    else if(dif>0&&dif<=6)c.calendario=true;
     else{c.ok=false;c.fonte=false;c.motivo=r.fora||'Ainda não consegui confirmar o concurso '+c.num+' da '+m.nome+' nos resultados publicados.';}}
   else c.est=estimativaSim(m,c.num);
   if(cen==='fonte-fora'){c.ok=false;c.fonte=false;c.motivo='Não consegui atualizar os dados da CAIXA agora.';}
@@ -691,11 +693,15 @@ const DADOS={pronto:false,carregando:false,primeira:true,erro:'',em:0,checado:0,
   aplicar(){const e=this.estado;if(!e)return;J.definirCalendario(e.calendario||null);
     for(const k of O){const mo=e.modalidades&&e.modalidades[k],u=mo&&mo.ultimo;if(!u||!u.concurso){this.R[k]=null;J.definirReal(k,null);continue;}
       const p=mo.proximo;this.R[k]={ultimo:{num:u.concurso,dia:dataBR(u.data),dz:u.dezenas,conf:!!u.conferido,acumulou:u.acumulou,fontes:(u.fontes||[]).length},
-        proximo:p&&p.concurso?{num:p.concurso,dia:dataBR(p.data),est:p.estimativa!=null?Math.round(p.estimativa*100):null}:null,hist:mo.historico||null};
+        proximo:p&&p.concurso?{num:p.concurso,dia:dataBR(p.data),est:p.estimativa!=null?Math.round(p.estimativa*100):null,calc:p.fonte==='calendario'}:null,hist:mo.historico||null};
+      this.completar(k);
       if(Array.isArray(u.premiacao)&&u.premiacao.length)(this.RT[k]=this.RT[k]||{})[u.concurso]=u.premiacao;
       const L=this.H[k];if(L&&L.length&&L[L.length-1].num<u.concurso&&dzValidas(u.dezenas,M[k])&&u.concurso===L[L.length-1].num+1)L.push({num:u.concurso,dia:dataBR(u.data),dz:dzValidas(u.dezenas,M[k]),f:(u.fontes||[]).length});
       this.ancorar(k);}
     this.em=Date.parse(e.atualizadoEm)||0;this.pronto=O.every(k=>this.R[k]&&this.H[k]&&this.H[k].length>50);},
+  // sem o próximo concurso certo (fonte parada), ele é o seguinte ao último resultado, no próximo dia de sorteio do calendário
+  completar(k){const r=this.R[k];if(!r||!r.ultimo||r.ultimo.dia==null)return;if(r.proximo&&r.proximo.num===r.ultimo.num+1&&r.proximo.dia!=null)return;
+    J.definirReal(k,null);let d=r.ultimo.dia;for(let i=0;i<90;i++){d++;if(J.ehSorteio(M[k],d))break;}r.proximo={num:r.ultimo.num+1,dia:d,est:null,calc:true};},
   ancorar(k){const r=this.R[k];J.definirReal(k,r&&r.proximo&&r.proximo.dia!=null?{ultimoDia:r.ultimo.dia,proximoDia:r.proximo.dia,proximoNum:r.proximo.num}:null);},
   lerHist(h,m){const L=[];for(const c of(h&&h.concursos)||[]){const dz=dzValidas(c[2],m);if(c[0]>0&&dz)L.push({num:+c[0],dia:dataBR(c[1]),dz,f:+c[3]||0});}return L.sort((a,b)=>a.num-b.num);},
   lerCache(){if(ARTEFATO)return;try{const o=JSON.parse(localStorage.getItem(KEYR)||'null');if(!o||o.v!==1||!o.estado)return;this.estado=o.estado;this.checado=o.checado||0;this.RT=o.RT||{};
@@ -710,12 +716,13 @@ const DADOS={pronto:false,carregando:false,primeira:true,erro:'',em:0,checado:0,
     catch(x){this.erro=String((x&&x.message)||x);}
     try{await this.reserva();}catch(x){}
     this.carregando=false;this.primeira=false;aoMudarDados();},
-  atrasado(k){const r=this.R[k],ag=agora();if(!r||!r.proximo||r.proximo.dia==null)return true;const p=r.proximo;return p.dia<ag.dia||(p.dia===ag.dia&&ag.min>J.horario(M[k],p.dia).sorteio+120);},
+  esperado(k){const ag=agora(),t={dia:ag.dia,min:ag.min-100};if(t.min<0){t.dia--;t.min+=1440;}return J.ultimoConcurso(M[k],t);},
+  atrasado(k){const r=this.R[k];if(!r||!r.ultimo)return true;const e=this.esperado(k);return e!=null&&e>r.ultimo.num;},
   async reserva(){if(ARTEFATO||!this.pronto)return;for(const k of O){if(!this.atrasado(k))continue;
     try{const u=ultimoAPI(await buscarJSON('https://loteriascaixa-api.herokuapp.com/api/'+k+'/latest',12000,'no-store'),M[k]),r=this.R[k],L=this.H[k];if(!u||(r&&r.ultimo&&u.num<r.ultimo.num))continue;
       if(L&&L.length&&u.num===L[L.length-1].num+1)L.push({num:u.num,dia:u.dia,dz:u.dz,f:1});
       this.R[k]={ultimo:{num:u.num,dia:u.dia,dz:u.dz,conf:!!(r&&r.ultimo&&r.ultimo.num===u.num&&r.ultimo.conf),acumulou:u.acumulou,fontes:1},proximo:u.proximo||(r&&r.proximo),hist:r?r.hist:null};
-      if(u.prem)(this.RT[k]=this.RT[k]||{})[u.num]=u.prem;this.ancorar(k);this.direto=true;}catch(x){}}}};
+      if(u.prem)(this.RT[k]=this.RT[k]||{})[u.num]=u.prem;this.completar(k);this.ancorar(k);this.direto=true;}catch(x){}}}};
 const real=()=>!ARTEFATO&&!S.prefs.demo&&DADOS.pronto;
 const esperando=()=>!ARTEFATO&&!S.prefs.demo&&!DADOS.pronto&&(DADOS.carregando||DADOS.primeira);
 const demo=()=>!real()&&!esperando();
@@ -723,7 +730,7 @@ const falhouReal=()=>!ARTEFATO&&!S.prefs.demo&&!DADOS.pronto&&!DADOS.carregando&
 let renderPendente=false;
 function aoMudarDados(){limpar();if($('#sheet').hidden&&$('#tour').hidden)renderTudo();else renderPendente=true;
   if(real()&&S.tour&&!S.avisoReal){S.avisoReal=1;salvar();toast('Agora com os resultados reais, que se atualizam sozinhos.');}}
-function dadosEng(){if(!real())return undefined;const o={};for(const k of O){const r=DADOS.R[k];o[k]=r&&r.proximo?{proximoNum:r.proximo.num,est:r.proximo.est}:{};}return o;}
+function dadosEng(){if(!real())return undefined;const o={};for(const k of O){const r=DADOS.R[k];o[k]=r&&r.proximo?{proximoNum:r.proximo.num,est:r.proximo.est,calc:!!r.proximo.calc}:{};}return o;}
 const apostasModo=()=>S.apostas.filter(a=>!!a.real===real());
 function resultadoReal(id,num){const L=DADOS.H[id];if(!L||!L.length)return null;const r=L[num-L[0].num];if(r&&r.num===num)return r;return L.find(x=>x.num===num)||null;}
 function premReal(id,num){const t=DADOS.RT[id]&&DADOS.RT[id][num],m=M[id];if(!Array.isArray(t))return null;
@@ -765,7 +772,7 @@ function render(v){if(esperando()&&v!=='ajustes'){$('#v-'+v).innerHTML='<header 
   try{({hoje:renderHoje,loterias:renderLoterias,ciencia:renderCiencia,historico:renderHistorico,ajustes:renderAjustes})[v]();}
   catch(e){console.error(e);$('#v-'+v).innerHTML='<section class="bloco"><h2>Algo deu errado nesta tela</h2><p>Recarregue a página. Seus dados continuam salvos.</p></section>';}}
 function renderFaixa(){const f=$('#faixa');let t='',b='';$('#selo').hidden=!demo();
-  if(real()){const ag=agora(),velhos=O.filter(k=>S.prefs.mods[k]&&DADOS.atrasado(k));if(velhos.length){t='Os resultados não se atualizam desde '+quando(DADOS.em).replace(/^em /,'')+'.';b='<button class="lnk" data-a="atualizar-dados">Tentar de novo</button>';}}
+  if(real()){const velhos=O.filter(k=>S.prefs.mods[k]&&DADOS.atrasado(k));if(velhos.length){t='Ainda não chegou o resultado de '+velhos.map(k=>M[k].nome+' '+DADOS.esperado(k)).join(', ')+'. Confiro sozinho de novo.';b='<button class="lnk" data-a="atualizar-dados">Tentar agora</button>';}}
   else if(falhouReal()){t='Não consegui buscar os resultados reais agora. Mostrando a demonstração.';b='<button class="lnk" data-a="atualizar-dados">Tentar de novo</button>';}
   else if(demo()){if(S.vicio)t='Modo de teste: os resultados simulados têm um globo viciado de propósito.';else if(S.cenario!=='agora')t='Cenário de teste: '+CEN[S.cenario]+'.';if(t)b='<button class="lnk" data-a="desligar-teste">Voltar ao normal</button>';}
   if(!t){f.hidden=true;f.innerHTML='';return;}f.innerHTML='<span>'+esc(t)+'</span>'+b;f.hidden=false;}
@@ -783,7 +790,7 @@ function blocoConcursos(cons,ag){const P=S.prefs,vis=cons.filter(c=>P.mods[c.id]
     const st=c.ok?'<span class="chip ok">Aberto</span>':c.encerrado?'<span class="chip">Encerrado</span>':'<span class="chip warn">'+(c.fonte===false?(real()?'A confirmar':'Sem atualização'):'Horário a confirmar')+'</span>';
     const pz=c.fim!=null?cap(prazoTxt(c,ag.dia)):'Encerramento a confirmar · sorteio às '+J.hhmm(c.sorteio);
     return '<li><button class="lc m-'+c.id+'" data-a="concurso" data-id="'+c.id+'"><span class="dot" aria-hidden="true"></span><span class="lc-n"><b>'+m.nome+' <span class="num">nº '+c.num+'</span></b>'+(c.nome?'<span><b>'+esc(c.nome)+'</b></span>':'')+'<span>'+pz+'</span>'+st+'</span><span class="lc-v"><b>'+J.brl(c.preco)+'</b><span>prêmio estimado</span><span>'+(c.est!=null?J.brlCurto(c.est):'a divulgar')+'</span></span></button></li>';}).join('');
-  const nota=real()?'Resultados reais, atualizados '+quando(DADOS.em)+(DADOS.direto?' (parte direto da API aberta, ainda sem a conferência em duas fontes)':'')+'. Toque numa loteria para ver o último resultado.':S.cenario==='fonte-fora'?'Sem conexão com a CAIXA. Mostro a última versão válida, de ontem às 22h.':'Dados simulados, atualizados às '+hora(ag)+'. Toque num concurso para ver o último resultado.';
+  const nota=real()?'Resultados reais, atualizados '+quando(DADOS.em)+(DADOS.direto?' (parte direto da API aberta, ainda sem a conferência em duas fontes)':'')+'.'+(vis.some(c=>c.calendario)?' Número do concurso pelo calendário da CAIXA; o prêmio estimado aparece quando a fonte dele voltar.':'')+' Toque numa loteria para ver o último resultado.':S.cenario==='fonte-fora'?'Sem conexão com a CAIXA. Mostro a última versão válida, de ontem às 22h.':'Dados simulados, atualizados às '+hora(ag)+'. Toque num concurso para ver o último resultado.';
   return '<section class="bloco"><h2>Concursos de hoje</h2><ul class="lista-c">'+li+'</ul><p class="mini">'+nota+'</p></section>';}
 function chamada(){return '<section class="cta"><div class="cta-txt"><h2>Jogo ou passo?</h2><p>Confiro seus limites, comparo as loterias de hoje e, se valer a pena, escolho a loteria, quantos jogos e as dezenas.</p></div>'
   +'<svg class="cta-bolas" viewBox="0 0 104 96" aria-hidden="true"><circle cx="34" cy="60" r="26" fill="var(--on-act)" opacity=".2"/><circle cx="68" cy="34" r="30" fill="var(--on-act)" opacity=".28"/><circle cx="78" cy="76" r="17" fill="var(--on-act)" opacity=".16"/><circle cx="68" cy="34" r="30" fill="url(#brilho)"/></svg>'
@@ -974,7 +981,7 @@ function blocoDados(){const P=S.prefs;
   if(ARTEFATO)return '<section class="bloco"><h2>Resultados</h2><p>Nesta versão dentro do Claude, os concursos e resultados são simulados. O app instalado no celular usa os resultados reais: <b>wsqm1990-collab.github.io/jogo-ou-passo</b>.</p></section>';
   const fs=(DADOS.estado&&DADOS.estado.fontes)||{},nf={valorfinal:'ValorFinal',api:'API Loterias CAIXA',eitchtee:'loterias.json',caixa:'CAIXA'};
   let st=P.demo?'Modo demonstração ligado: concursos e resultados simulados. Suas apostas reais ficam guardadas e voltam quando você desligar.':DADOS.pronto?'Atualizados pelo robô '+quando(DADOS.em)+(DADOS.checado?'; o app conferiu '+quando(DADOS.checado):'')+'.':DADOS.carregando?'Buscando os resultados…':'Não consegui buscar os resultados agora.';
-  const lf=Object.keys(nf).filter(k=>fs[k]).map(k=>'<span class="chip '+(fs[k].ok?'ok':k==='caixa'?'':'warn')+'">'+nf[k]+(fs[k].ok?'':k==='caixa'?': bloqueia o robô':': fora do ar')+'</span>').join('');
+  const lf=Object.keys(nf).filter(k=>fs[k]).map(k=>{const ok=fs[k].ok&&!fs[k].parada;return '<span class="chip '+(ok?'ok':k==='caixa'?'':'warn')+'">'+nf[k]+(ok?'':k==='caixa'?': bloqueia o robô':fs[k].parada?': parada':': fora do ar')+'</span>';}).join('');
   return '<section class="bloco"><h2>Resultados</h2><p>'+st+'</p>'+(lf&&!P.demo?'<div class="chips">'+lf+'</div>':'')+'<p class="mini">Vêm de fontes abertas que copiam os resultados oficiais e são conferidas entre si: ValorFinal (licença CC BY 4.0), API Loterias CAIXA e loterias.json. Um concurso só conta como conferido quando duas fontes trazem as mesmas dezenas. A fonte primária é sempre a CAIXA.</p>'
     +(P.demo?'':'<button class="btn w100" data-a="atualizar-dados"'+(DADOS.carregando?' disabled':'')+'>Atualizar agora</button>')+chaveH('demo','Modo demonstração','Concursos e resultados simulados, com cenários de teste.',!!P.demo)+'</section>';}
 function setPref(k,v){const P=S.prefs;if(k.indexOf('mods.')===0)P.mods[k.slice(5)]=v;else P[k]=v;if(k!=='ocultar'&&k!=='mensagens'&&k!=='demo')invalidarHoje();
