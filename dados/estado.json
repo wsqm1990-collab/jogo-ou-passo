@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-07T13:41:02.342Z",
+ "atualizadoEm": "2026-12-08T04:27:24.597Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -58,24 +58,24 @@
   "lotofacil": {
    "ok": true,
    "ultimo": {
-    "concurso": 3847,
-    "data": "2026-12-06",
+    "concurso": 3848,
+    "data": "2026-12-07",
     "dezenas": [
-     1,
-     2,
+     3,
+     4,
      5,
+     6,
+     7,
      8,
-     9,
-     11,
+     10,
      13,
      14,
-     15,
      16,
      17,
-     18,
-     20,
+     19,
+     22,
      23,
-     24
+     25
     ],
     "fontes": [
      "valorfinal"
@@ -88,28 +88,29 @@
    "proximo": null,
    "historico": {
     "de": 1,
-    "ate": 3847,
-    "total": 3847,
+    "ate": 3848,
+    "total": 3848,
     "conferidos": 3846,
-    "umaFonte": 1,
+    "umaFonte": 2,
     "divergentes": 0
    },
    "conflitos": [],
    "alertas": [
-    "API aberta sem o concurso 3847 (HTTP 404)"
+    "API aberta sem o concurso 3847 (HTTP 404)",
+    "API aberta sem o concurso 3848 (HTTP 404)"
    ]
   },
   "quina": {
    "ok": true,
    "ultimo": {
-    "concurso": 7179,
-    "data": "2026-12-06",
+    "concurso": 7180,
+    "data": "2026-12-07",
     "dezenas": [
-     16,
-     19,
-     20,
-     35,
-     68
+     15,
+     23,
+     29,
+     30,
+     74
     ],
     "fontes": [
      "valorfinal"
@@ -122,15 +123,16 @@
    "proximo": null,
    "historico": {
     "de": 1,
-    "ate": 7179,
-    "total": 7179,
+    "ate": 7180,
+    "total": 7180,
     "conferidos": 7178,
-    "umaFonte": 1,
+    "umaFonte": 2,
     "divergentes": 0
    },
    "conflitos": [],
    "alertas": [
-    "API aberta sem o concurso 7179 (HTTP 404)"
+    "API aberta sem o concurso 7179 (HTTP 404)",
+    "API aberta sem o concurso 7180 (HTTP 404)"
    ]
   }
  },
