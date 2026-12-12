@@ -1,5 +1,5 @@
 {
- "inicio": "2026-12-12T11:52:53.558Z",
+ "inicio": "2026-12-12T11:53:18.815Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -7,19 +7,19 @@
     "megasena": {
      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
      "http": 403,
-     "ms": 564,
+     "ms": 632,
      "erro": null
     },
     "lotofacil": {
      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil",
      "http": 403,
-     "ms": 13,
+     "ms": 49,
      "erro": null
     },
     "quina": {
      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/quina",
      "http": 403,
-     "ms": 92,
+     "ms": 396,
      "erro": null
     }
    }
@@ -30,19 +30,19 @@
     "megasena": {
      "url": "https://loteriascaixa-api.herokuapp.com/api/megasena/latest",
      "http": 200,
-     "ms": 61,
+     "ms": 121,
      "erro": null
     },
     "lotofacil": {
      "url": "https://loteriascaixa-api.herokuapp.com/api/lotofacil/latest",
      "http": 200,
-     "ms": 7,
+     "ms": 35,
      "erro": null
     },
     "quina": {
      "url": "https://loteriascaixa-api.herokuapp.com/api/quina/latest",
      "http": 200,
-     "ms": 6,
+     "ms": 35,
      "erro": null
     }
    }
@@ -53,19 +53,19 @@
     "megasena": {
      "url": "https://valorfinal.com.br/data/megasena-historico.json",
      "http": 200,
-     "ms": 203,
+     "ms": 206,
      "erro": null
     },
     "lotofacil": {
      "url": "https://valorfinal.com.br/data/lotofacil-historico.json",
      "http": 200,
-     "ms": 66,
+     "ms": 141,
      "erro": null
     },
     "quina": {
      "url": "https://valorfinal.com.br/data/quina-historico.json",
      "http": 200,
-     "ms": 88,
+     "ms": 108,
      "erro": null
     }
    }
@@ -76,23 +76,23 @@
     "megasena": {
      "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/mega-sena.json",
      "http": 200,
-     "ms": 104,
+     "ms": 198,
      "erro": null
     },
     "lotofacil": {
      "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/lotofacil.json",
      "http": 200,
-     "ms": 13,
+     "ms": 147,
      "erro": null
     },
     "quina": {
      "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/quina.json",
      "http": 200,
-     "ms": 140,
+     "ms": 173,
      "erro": null
     }
    }
   }
  },
- "fim": "2026-12-12T11:53:06.326Z"
+ "fim": "2026-12-12T11:53:33.046Z"
 }
