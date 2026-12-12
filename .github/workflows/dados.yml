@@ -5,12 +5,14 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # depois dos sorteios das 21h (seg a sex): a cada 20 minutos, das 21h às 23h40 em Brasília
-    - cron: '*/20 0-2 * * 2-6'
-    # depois dos sorteios de domingo às 11h: a cada 20 minutos, das 11h às 13h40 em Brasília
-    - cron: '*/20 14-16 * * 0'
-    # no resto do tempo: a cada 3 horas
-    - cron: '17 */3 * * *'
+    # O GitHub descarta muitas execuções agendadas nos minutos cheios (:00, :20, :40), então os horários
+    # ficam em minutos quebrados e há folga de sobra.
+    # depois dos sorteios das 21h (seg a sex): 21h37, 22h07, 22h37, 23h07, 23h37 em Brasília
+    - cron: '7,37 0-2 * * 2-6'
+    # depois dos sorteios de domingo às 11h: 11h37, 12h07, 12h37, 13h07, 13h37 em Brasília
+    - cron: '7,37 14-16 * * 0'
+    # no resto do tempo: a cada hora, no minuto 53
+    - cron: '53 * * * *'
 
 permissions:
   contents: write
