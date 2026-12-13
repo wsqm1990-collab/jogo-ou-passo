@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-13T04:56:43.727Z",
+ "atualizadoEm": "2026-12-13T20:27:16.210Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -8,8 +8,7 @@
   },
   "api": {
    "nome": "API Loterias CAIXA (loteriascaixa-api)",
-   "ok": true,
-   "parada": true
+   "ok": true
   },
   "valorfinal": {
    "nome": "ValorFinal (CC BY 4.0)",
@@ -24,15 +23,15 @@
   "megasena": {
    "ok": true,
    "ultimo": {
-    "concurso": 3097,
-    "data": "2026-12-10",
+    "concurso": 3098,
+    "data": "2026-12-13",
     "dezenas": [
-     8,
-     12,
+     14,
+     16,
+     25,
      33,
-     37,
-     39,
-     60
+     34,
+     35
     ],
     "fontes": [
      "valorfinal",
@@ -40,12 +39,12 @@
     ],
     "conferido": true,
     "ordem": [
-     12,
-     8,
-     60,
+     14,
+     16,
      33,
-     37,
-     39
+     35,
+     34,
+     25
     ],
     "acumulou": true,
     "premiacao": [
@@ -56,27 +55,27 @@
      ],
      [
       5,
-      38,
-      2334962
+      42,
+      2698427
      ],
      [
       4,
-      2382,
-      53213
+      2504,
+      64658
      ]
     ]
    },
    "proximo": {
-    "concurso": 3098,
-    "data": "2026-12-13",
-    "estimativa": 12000000,
+    "concurso": 3099,
+    "data": "2026-12-15",
+    "estimativa": 16000000,
     "fonte": "api"
    },
    "historico": {
     "de": 1,
-    "ate": 3097,
-    "total": 3097,
-    "conferidos": 3097,
+    "ate": 3098,
+    "total": 3098,
+    "conferidos": 3098,
     "umaFonte": 0,
     "divergentes": 0
    },
@@ -86,92 +85,157 @@
   "lotofacil": {
    "ok": true,
    "ultimo": {
-    "concurso": 3852,
-    "data": "2026-12-11",
+    "concurso": 3853,
+    "data": "2026-12-13",
     "dezenas": [
+     1,
+     2,
+     4,
      5,
-     6,
-     8,
+     7,
      9,
-     10,
      11,
-     13,
      14,
-     15,
      16,
      17,
      18,
-     19,
-     22,
-     23
+     20,
+     21,
+     23,
+     24
     ],
     "fontes": [
-     "valorfinal"
+     "valorfinal",
+     "api"
     ],
-    "conferido": false,
-    "ordem": null,
-    "acumulou": null,
-    "premiacao": null
+    "conferido": true,
+    "ordem": [
+     20,
+     21,
+     7,
+     24,
+     11,
+     2,
+     14,
+     23,
+     1,
+     18,
+     5,
+     9,
+     17,
+     16,
+     4
+    ],
+    "acumulou": false,
+    "premiacao": [
+     [
+      15,
+      1,
+      154486649
+     ],
+     [
+      14,
+      303,
+      152722
+     ],
+     [
+      13,
+      9534,
+      3500
+     ],
+     [
+      12,
+      100444,
+      1400
+     ],
+     [
+      11,
+      490924,
+      700
+     ]
+    ]
    },
    "proximo": {
-    "concurso": 3853,
-    "data": "2026-12-13",
-    "estimativa": null,
-    "fonte": "calendario"
+    "concurso": 3854,
+    "data": "2026-12-14",
+    "estimativa": 2000000,
+    "fonte": "api"
    },
    "historico": {
     "de": 1,
-    "ate": 3852,
-    "total": 3852,
-    "conferidos": 3848,
+    "ate": 3853,
+    "total": 3853,
+    "conferidos": 3849,
     "umaFonte": 4,
     "divergentes": 0
    },
    "conflitos": [],
-   "alertas": [
-    "API aberta sem o concurso 3852 (HTTP 404)",
-    "API aberta parada no concurso 3851"
-   ]
+   "alertas": []
   },
   "quina": {
    "ok": true,
    "ultimo": {
-    "concurso": 7184,
-    "data": "2026-12-11",
-    "dezenas": [
-     3,
-     27,
-     36,
-     42,
-     79
-    ],
-    "fontes": [
-     "valorfinal"
-    ],
-    "conferido": false,
-    "ordem": null,
-    "acumulou": null,
-    "premiacao": null
-   },
-   "proximo": {
     "concurso": 7185,
     "data": "2026-12-13",
-    "estimativa": null,
-    "fonte": "calendario"
+    "dezenas": [
+     13,
+     18,
+     66,
+     76,
+     78
+    ],
+    "fontes": [
+     "valorfinal",
+     "api"
+    ],
+    "conferido": true,
+    "ordem": [
+     66,
+     78,
+     76,
+     18,
+     13
+    ],
+    "acumulou": true,
+    "premiacao": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      56,
+      912828
+     ],
+     [
+      3,
+      3987,
+      12210
+     ],
+     [
+      2,
+      105531,
+      461
+     ]
+    ]
+   },
+   "proximo": {
+    "concurso": 7186,
+    "data": "2026-12-14",
+    "estimativa": 15200000,
+    "fonte": "api"
    },
    "historico": {
     "de": 1,
-    "ate": 7184,
-    "total": 7184,
-    "conferidos": 7180,
+    "ate": 7185,
+    "total": 7185,
+    "conferidos": 7181,
     "umaFonte": 4,
     "divergentes": 0
    },
    "conflitos": [],
-   "alertas": [
-    "API aberta sem o concurso 7184 (HTTP 404)",
-    "API aberta parada no concurso 7183"
-   ]
+   "alertas": []
   }
  },
  "calendario": {
