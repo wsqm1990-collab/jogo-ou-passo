@@ -100,4 +100,40 @@ t('leitura de arquivo',()=>{const csv='concurso;data;dezenas\n2499;09/07/2022;03
   r=J.lerHistorico(js,M.lotofacil);assert.strictEqual(r.lista.length,2);assert.strictEqual(r.lista[0].dz.length,15);
   r=J.lerHistorico('2500,44755,5,16,25,32,39,55',M.megasena);assert.strictEqual(r.lista[0].dia,J.dn(2022,7,13));});
 t('premiação simulada',()=>{const p=J.premiacaoSim(M.lotofacil,3845);console.log('     ',JSON.stringify(p));const q=J.premiacaoSim(M.megasena,3088);console.log('     ',JSON.stringify(q));});
+
+/* ---------- apostas com mais números e bolões ---------- */
+t('aposta com mais números: chances oficiais da CAIXA',()=>{const um=a=>J.umEm(a);
+  for(const id of J.ORDEM){const m=M[id];assert.deepStrictEqual(J.chanceK(m,m.d,'qualquer'),J.chance1(m,'qualquer'));assert.deepStrictEqual(J.chanceK(m,m.d,'principal'),J.chance1(m,'principal'));
+    let s=0n;for(const[n,d]of J.distK(m,m.d+3))s+=n;assert.strictEqual(s,J.distK(m,m.d+3)[0][1]);}
+  // tabela de probabilidades da CAIXA (prêmio principal)
+  assert.strictEqual(um(J.chanceK(M.lotofacil,16,'principal')),204298);assert.strictEqual(um(J.chanceK(M.lotofacil,18,'principal')),4006);assert.strictEqual(um(J.chanceK(M.lotofacil,20,'principal')),211);
+  assert.strictEqual(um(J.chanceK(M.quina,6,'principal')),4006669);assert.strictEqual(um(J.chanceK(M.quina,15,'principal')),8005);
+  assert.strictEqual(um(J.chanceK(M.megasena,7,'principal')),7151980);assert.strictEqual(um(J.chanceK(M.megasena,20,'principal')),1292);
+  assert.deepStrictEqual(J.chanceK(M.lotofacil,16,'qualquer'),[724504n,3268760n]);
+  assert.strictEqual(J.precoK(M.lotofacil,16),5600);assert.strictEqual(J.precoK(M.quina,6),1800);assert.strictEqual(J.precoK(M.megasena,7),4200);assert.strictEqual(J.precoK(M.megasena,20),23256000);});
+t('conferência de aposta com mais números',()=>{const m=M.lotofacil,res=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+  let c=J.conferir(m,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],res);assert.strictEqual(c.n,15);assert.deepStrictEqual(c.premios,[{j:15,q:1},{j:14,q:15}]);
+  c=J.conferir(m,[1,2,3,4,5,6,7,8,9,10,11,16,17,18,19,20],res);assert.strictEqual(c.n,11);assert.deepStrictEqual(c.premios,[{j:11,q:5}]);
+  c=J.conferir(m,[1,2,3,4,5,6,7,8,9,10,11,16,17,18,19],res);assert.deepStrictEqual(c.premios,[{j:11,q:1}]);assert.strictEqual(c.faixa,11);
+  c=J.conferir(M.megasena,[1,2,3,4,5,6,7],[1,2,3,4,50,60]);assert.deepStrictEqual(c.premios,[{j:4,q:3}]);});
+t('simulação confere as fórmulas (200 mil sorteios)',()=>{const r=J.rngSemente(20261212),T=200000;
+  // 1) aposta de 16 números na Lotofácil: algum prêmio
+  const m=M.lotofacil,K=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]);let a=0;
+  for(let i=0;i<T;i++){const S=J.ordem(25,r,null).slice(0,15);let x=0;for(const v of S)if(K.has(v))x++;if(x>=11)a++;}
+  const p=J.frPct(J.chanceK(m,16,'qualquer'))/100,sd=Math.sqrt(p*(1-p)/T),obs=a/T;console.log('      16 números: simulado',(obs*100).toFixed(2)+'%, exato',(p*100).toFixed(2)+'%');assert.ok(Math.abs(obs-p)<4*sd);
+  // 2) bolão com 10 jogos de 15 números escolhidos ao acaso: algum prêmio = 1 − (1 − p)^10
+  let u=0;const B=20000;for(let i=0;i<B;i++){const S=new Set(J.ordem(25,r,null).slice(0,15));let ganhou=false;for(let g=0;g<10&&!ganhou;g++){let x=0;for(const v of J.ordem(25,r,null).slice(0,15))if(S.has(v))x++;if(x>=11)ganhou=true;}if(ganhou)u++;}
+  const pb=J.frPct(J.chanceBolao(m,15,10).pq)/100,sb=Math.sqrt(pb*(1-pb)/B),ob=u/B;console.log('      bolão 10 jogos: simulado',(ob*100).toFixed(2)+'%, fórmula',(pb*100).toFixed(2)+'%');assert.ok(Math.abs(ob-pb)<4*sb);});
+t('regras do Bolão CAIXA',()=>{let r=J.regraBolao(M.megasena,6,3,2);assert.ok(r.ok);assert.strictEqual(r.total,1800);
+  r=J.regraBolao(M.megasena,6,3,9);assert.ok(!r.ok);r=J.regraBolao(M.megasena,6,2,2);assert.ok(!r.ok);
+  r=J.regraBolao(M.lotofacil,17,1,40);assert.ok(r.ok);assert.strictEqual(Math.round(r.cota),1190);r=J.regraBolao(M.lotofacil,17,1,41);assert.ok(!r.ok);
+  r=J.regraBolao(M.quina,8,1,42);assert.ok(r.ok);r=J.regraBolao(M.quina,8,1,43);assert.ok(!r.ok);r=J.regraBolao(M.lotofacil,16,11,2);assert.ok(!r.ok);
+  const bs=J.boloesQueCabem(M.lotofacil,700);assert.ok(bs.length>0&&bs.every(b=>b.pago<=700&&J.regraBolao(M.lotofacil,b.k,b.b,b.q).ok));assert.ok(bs.some(b=>b.k===16&&b.b===3&&b.q===33));
+  assert.strictEqual(J.boloesQueCabem(M.megasena,700).length,0);assert.strictEqual(J.menorCotaBolao(M.megasena).pago,945);
+  for(const id of J.ORDEM)for(const b of J.boloesQueCabem(M[id],3000))assert.ok(J.regraBolao(M[id],b.k,b.b,b.q).ok,id+' '+b.k+'/'+b.b+'/'+b.q);});
+t('mais opções do dia',()=>{const ag={dia:J.dn(2026,12,4),min:600},cons=J.concursosDoDia(ag,'normal'),P=pref({mods:{lotofacil:true,quina:true,megasena:true}});
+  const o=J.opcoesDoDia(cons,P,700);assert.deepStrictEqual(o.individuais.map(x=>x.id+x.n),['lotofacil2','lotofacil1','quina2','quina1']);
+  assert.ok(o.acima.some(x=>x.tipo==='multipla'&&x.id==='lotofacil'&&x.k===16&&x.custo===5600));assert.ok(o.boloes.some(x=>x.id==='lotofacil'&&x.k===16&&x.b===3));
+  const o2=J.opcoesDoDia(cons,P,6000);assert.ok(o2.individuais.some(x=>x.tipo==='multipla'&&x.id==='lotofacil'&&x.k===16));
+  const pl=J.planoOpcao(cons.find(c=>c.id==='lotofacil'),1,16,'qualquer');assert.strictEqual(pl.custo,5600);assert.strictEqual(pl.k,16);assert.strictEqual(pl.pq.n,'724504');console.log('     ',J.calculoDe(pl).join(' | '));});
 console.log('\n'+ok+' testes ok');

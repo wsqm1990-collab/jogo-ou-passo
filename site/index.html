@@ -68,6 +68,12 @@ main{max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-rig
 .tt{display:grid;gap:4px}.sub{color:var(--mut);font-size:15px}
 .bloco{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:12px}
 .bloco-t{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bloco h3{font:700 17px/1.25 Archivo,sans-serif;margin:4px 0 0}
+.ops{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.op{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--bg);border-left:5px solid var(--m)}
+.op-t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.op-t b{color:var(--ink)}.op-v{font:700 17px/1.2 Archivo,sans-serif;white-space:nowrap}
+.op>span{font-size:15px}.op .btn{min-height:44px}
+.calc{display:grid;gap:10px}.calc .campo{margin:0}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.3;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--mut);width:max-content;max-width:100%}
 .chip.ok{background:var(--ms-t);color:var(--ms)}.chip.warn{background:var(--warn-t);color:var(--warn)}.chip.bad{background:var(--bad-t);color:var(--bad)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -487,13 +493,82 @@ function popularidade(m,tk,ctx){let sc=0;const f=[];const t=tk.slice().sort(asc)
     let oq=0;for(const x of t)if(ctx.quentes.has(x))oq++;const lq=lf?13:3;if(oq>=lq){sc+=0.4*(oq-lq+1);f.push('muitos dos "números quentes" dos rankings');}
     if(lf){const im=t.filter(x=>x%2).length;if((ov===8||ov===9||ov===10)&&(im===7||im===8)){sc+=0.15;f.push('segue a "fórmula" mais usada (repetidas e ímpares)');}}}
   return{score:sc,sinais:f,nivel:sc<0.5?'baixa':sc<1.5?'média':'alta'};}
-function gerarJogos(m,n,sSet,o){o=o||{};const rng=o.rng||rngCripto(),ctx=contextoPop(m,o.hist),A=o.amostras||400;let best=null;
+function gerarJogos(m,n,sSet,o){o=o||{};const rng=o.rng||rngCripto();
+  if(o.k&&o.k>m.d){const j=ordem(m.N,rng,o.pesos||null).slice(0,o.k).sort(asc);return{jogos:[j],pops:[{score:0,nivel:'baixo',sinais:[]}],sc:0,s:null,amostras:1};}
+  const ctx=contextoPop(m,o.hist),A=o.amostras||400;let best=null;
   for(let t=0;t<A;t++){const ord=ordem(m.N,rng,o.pesos||null);let jogos,s=null;
     if(n===1)jogos=[ord.slice(0,m.b).sort(asc)];
     else{s=sSet[rng.int(sSet.length)];const k=ord.slice(0,s),a=ord.slice(s,m.b),b=ord.slice(m.b,2*m.b-s);jogos=[k.concat(a).sort(asc),k.concat(b).sort(asc)];}
     const pops=jogos.map(j=>popularidade(m,j,ctx)),sc=pops.reduce((x,p)=>x+p.score,0);
     if(!best||sc<best.sc)best={jogos,pops,sc,s};if(sc===0&&t>=40)break;}
   return{...best,amostras:A};}
+
+
+/* ---------- apostas com mais números (aposta múltipla) ---------- */
+// Lotofácil de 15 a 20 números, Quina de 5 a 15, Mega-Sena de 6 a 20. Uma aposta de k números vale C(k,d) apostas simples.
+const KMAX={lotofacil:20,quina:15,megasena:20};
+const precoK=(m,k)=>Number(C(k,m.d))*m.preco;
+// acertos entre os k números da aposta quando saem b números de N: P(X=x) = C(k,x)·C(N−k,b−x) / C(N,b)
+function distK(m,k){const den=C(m.N,m.b),o=[];for(let x=0;x<=Math.min(k,m.b);x++)o.push([C(k,x)*C(m.N-k,m.b-x),den]);return o;}
+// algum prêmio: x ≥ menor faixa; principal: todos os b sorteados dentro da aposta
+function chanceK(m,k,alvo){const den=C(m.N,m.b);if(alvo==='principal')return[C(k,m.b),den];
+  const t=Math.min(...m.faixas);let n=0n;for(let x=t;x<=Math.min(k,m.b);x++)n+=C(k,x)*C(m.N-k,m.b-x);return[n,den];}
+// com x acertos numa aposta de k números: quantas combinações de d números caem em cada faixa (C(x,j)·C(k−x,d−j))
+function premiosK(m,k,x){const o=[];for(const j of m.faixas){const q=Number(C(x,j)*C(k-x,m.d-j));if(q>0)o.push({j,q});}return o.sort((a,b)=>b.j-a.j);}
+
+/* ---------- Bolão CAIXA ---------- */
+// Regras de 2026 (portal Loterias CAIXA): até 10 apostas por bolão, todas com a mesma quantidade de números; de 2 cotas até o
+// máximo da tabela; valor mínimo por cota e por bolão. Cotas compradas pelo app ou site da CAIXA pagam tarifa de 35%.
+const BOLAO={tarifa:0.35,apostasMax:10,
+  lotofacil:{min:1400,cota:()=>450,qMax:k=>({15:7,16:35,17:40,18:50,19:85,20:100})[k]||0},
+  quina:{min:1500,cota:()=>400,qMax:k=>k===5?7:k===6?25:k>=7&&k<=15?50:0},
+  megasena:{min:1800,cota:k=>k===6?700:800,qMax:k=>k===6?8:k===7?50:k>=8&&k<=20?100:0}};
+function regraBolao(m,k,b,q){const r=BOLAO[m.id],tot=b*precoK(m,k),qm=r.qMax(k),cm=r.cota(k),cota=q>0?tot/q:0,erros=[];
+  if(k<m.d||k>KMAX[m.id])erros.push('A '+m.nome+' aceita de '+m.d+' a '+KMAX[m.id]+' números por aposta.');
+  if(b<1||b>BOLAO.apostasMax)erros.push('O bolão pode ter de 1 a '+BOLAO.apostasMax+' apostas.');
+  if(tot<r.min)erros.push('O bolão precisa somar pelo menos '+brl(r.min)+'.');
+  if(q<2||q>qm)erros.push('Com '+k+' números por aposta, o bolão pode ter de 2 a '+qm+' cotas.');
+  else if(cota<cm-1e-9)erros.push('Cada cota precisa valer pelo menos '+brl(cm)+'.');
+  return{total:tot,cota,qMax:qm,cotaMin:cm,ok:!erros.length,erros};}
+// chance do bolão inteiro. Com 1 aposta, exata. Com várias apostas de d números, o principal é exato (jogos diferentes não
+// ganham juntos); o resto supõe apostas diferentes escolhidas ao acaso: 1 − (1 − p)^b
+function chanceBolao(m,k,b){const pq=chanceK(m,k,'qualquer'),pp=chanceK(m,k,'principal');if(b===1)return{pq,pp,exatoQ:true,exatoP:true};
+  const B=BigInt(b),aoAcaso=p=>frComp([(p[1]-p[0])**B,p[1]**B]);return{pq:aoAcaso(pq),pp:k===m.d?[pp[0]*B,pp[1]]:aoAcaso(pp),exatoQ:false,exatoP:k===m.d};}
+// formatos de bolão dentro das regras cuja cota (com a tarifa) cabe na verba; para cada formato, o menor número de cotas
+// que cabe (a maior parte do prêmio para você)
+function boloesQueCabem(m,verba,tarifa){tarifa=tarifa==null?BOLAO.tarifa:tarifa;const r=BOLAO[m.id],o=[];
+  for(let k=m.d;k<=KMAX[m.id];k++)for(let b=1;b<=BOLAO.apostasMax;b++){const tot=b*precoK(m,k);if(tot<r.min)continue;
+    const qm=r.qMax(k),cm=r.cota(k),q=Math.max(2,Math.ceil(tot*(1+tarifa)/verba-1e-9));if(q>qm||tot/q<cm-1e-9)continue;
+    const cota=Math.ceil(tot/q-1e-9),pago=Math.round(cota*(1+tarifa));if(pago>verba)continue;
+    o.push(Object.assign({id:m.id,k,b,q,total:tot,cota,pago},chanceBolao(m,k,b)));}
+  return o;}
+// a cota mais barata possível em qualquer formato (para mostrar o que fica acima do limite)
+function menorCotaBolao(m,tarifa){tarifa=tarifa==null?BOLAO.tarifa:tarifa;const r=BOLAO[m.id];let best=null;
+  for(let k=m.d;k<=KMAX[m.id];k++)for(let b=1;b<=BOLAO.apostasMax;b++){const tot=b*precoK(m,k);if(tot<r.min)continue;const qm=r.qMax(k),cm=r.cota(k);
+    const q=Math.min(qm,Math.floor(tot/cm+1e-9));if(q<2)continue;const cota=Math.ceil(tot/q-1e-9),pago=Math.round(cota*(1+tarifa));
+    if(!best||pago<best.pago)best={id:m.id,k,b,q,total:tot,cota,pago};}
+  return best;}
+// mais opções para hoje: apostas suas (1 ou 2 jogos, ou mais números) e cotas de bolão, com as chances exatas
+function opcoesDoDia(cons,P,saldo,tarifa){const obj=P.objetivo==='principal'?'principal':'qualquer',f=obj==='principal'?'pp':'pq',ind=[],bol=[],acima=[];
+  for(const c of cons){if(!c.hoje||!c.ok||!P.mods[c.id])continue;const m=MODS[c.id];
+    for(const n of[1,2]){const ch=chancePlano(m,n,obj),op={tipo:'simples',id:c.id,n,k:m.d,custo:n*m.preco,pq:ch.pq,pp:ch.pp,s:ch.s,c};(op.custo<=saldo?ind:acima).push(op);}
+    for(let k=m.d+1;k<=KMAX[m.id];k++){const op={tipo:'multipla',id:c.id,n:1,k,custo:precoK(m,k),pq:chanceK(m,k,'qualquer'),pp:chanceK(m,k,'principal'),c};
+      if(op.custo<=saldo)ind.push(op);else{acima.push(op);break;}}
+    const bs=boloesQueCabem(m,saldo,tarifa);
+    if(bs.length){const melhor=g=>bs.slice().sort((a,b)=>frCmp(b[g],a[g])||a.pago-b.pago||a.q-b.q)[0],bq=melhor('pq'),bp=melhor('pp');
+      bol.push(Object.assign({tipo:'bolao',c,destaque:'qualquer'},bq));if(bp.k!==bq.k||bp.b!==bq.b)bol.push(Object.assign({tipo:'bolao',c,destaque:'principal'},bp));}
+    else{const mc=menorCotaBolao(m,tarifa);if(mc)acima.push(Object.assign({tipo:'bolao',c,custo:mc.pago},mc,chanceBolao(m,mc.k,mc.b)));}}
+  const ord=(a,b)=>frCmp(b[f],a[f])||(a.custo||a.pago)-(b.custo||b.pago);
+  return{obj,individuais:ind.sort(ord),boloes:bol.sort(ord),acima:acima.sort((a,b)=>(a.custo||a.pago)-(b.custo||b.pago))};}
+// plano a partir de uma opção escolhida (mesmos campos do plano da decisão)
+function planoOpcao(c,n,k,obj){const m=MODS[c.id],multi=k>m.d,ch=multi?{pq:chanceK(m,k,'qualquer'),pp:chanceK(m,k,'principal'),s:null}:chancePlano(m,n,obj);
+  return{id:c.id,num:c.num,n:multi?1:n,k,custo:multi?precoK(m,k):n*m.preco,s:ch.s,obj,pq:frJ(ch.pq),pp:frJ(ch.pp),nenhum:frJ(frComp(ch.pq)),
+    dia:c.dia,ap:c.ap,fim:c.fim,sorteio:c.sorteio,nome:c.nome||'',est:c.est};}
+function calculoDe(p){const m=MODS[p.id],den=C(m.N,m.b),k=p.k||m.d,o=['Total de resultados possíveis: C('+m.N+','+m.b+') = '+nf(Number(den))];
+  if(k>m.d)o.push('Uma aposta de '+k+' números vale C('+k+','+m.d+') = '+nf(Number(C(k,m.d)))+' apostas simples, por '+brl(p.custo)+'.');
+  o.push((k>m.d?'Resultados em que ela ganha algo: ':p.n===1?'Resultados em que este jogo ganha algo: ':'Resultados em que pelo menos um dos dois ganha algo: ')+nf(Number(p.pq.n)));
+  o.push('Chance de algum prêmio: '+nf(Number(p.pq.n))+' ÷ '+nf(Number(den))+' = '+pctTxt(p.pq.pct));
+  o.push('Chance do prêmio principal: 1 em '+nf(p.pp.umEm));return o;}
 
 /* ---------- Teimosinha ---------- */
 function teimosinha(m,nJ){const pl=chancePlano(m,nJ,'qualquer');
@@ -565,7 +640,7 @@ function decidir(I){const P=I.prefs,ag=I.agora,mp=custosPorDia(I.apostas),M=k=>M
   if(!esc)return fim('passo','Hoje eu passaria','Nenhum plano cabe no saldo de '+brl(saldo)+'.','');
   for(const p of planos)if(p!==esc)D.alternativas.push(altDe(p,saldo,esc,obj));
   const m=M(esc.id);
-  const ce=esc.c;D.plano={id:esc.id,num:esc.num,n:esc.n,custo:esc.custo,s:esc.s,obj,pq:frJ(esc.pq),pp:frJ(esc.pp),nenhum:frJ(frComp(esc.pq)),dia:ce.dia,ap:ce.ap,fim:ce.fim,sorteio:ce.sorteio,nome:ce.nome||'',est:ce.est};
+  const ce=esc.c;D.plano={id:esc.id,num:esc.num,n:esc.n,k:m.d,custo:esc.custo,s:esc.s,obj,pq:frJ(esc.pq),pp:frJ(esc.pp),nenhum:frJ(frComp(esc.pq)),dia:ce.dia,ap:ce.ap,fim:ce.fim,sorteio:ce.sorteio,nome:ce.nome||'',est:ce.est};
   D.saldo.depoisDia=D.saldo.dia-esc.custo;D.saldo.depoisMes=D.saldo.mes-esc.custo;
   const qt=esc.n===1?'Um jogo simples':'Dois jogos simples';
   D.tipo='jogo';D.titulo='Hoje eu jogaria';
@@ -593,7 +668,8 @@ function teimCabe(m,nJ,N,ag,P,apostas){const mp=custosPorDia(apostas),cs=proximo
   return{cabe:true,dias:cs.map(c=>c.dia),concursos:cs,total:N*cc};}
 
 /* ---------- conferência ---------- */
-function conferir(m,jogo,res){const r=new Set(res),ac=jogo.filter(x=>r.has(x));return{ac,n:ac.length,faixa:m.faixas.includes(ac.length)?ac.length:null};}
+function conferir(m,jogo,res){const r=new Set(res),ac=jogo.filter(x=>r.has(x)),x=ac.length,k=jogo.length,t=Math.min(x,m.d);
+  return{ac,n:x,k,faixa:m.faixas.includes(t)?t:null,premios:premiosK(m,k,x)};}
 
 /* ---------- leitura de arquivo de histórico ---------- */
 function lerHistorico(txt,m){txt=String(txt||'');let linhas;const tr=txt.trim();
@@ -612,7 +688,7 @@ function lerHistorico(txt,m){txt=String(txt||'');let linhas;const tr=txt.trim();
   return{lista,ign,lidas,lac};}
 const REF={megasena:{num:2500,dz:[5,16,25,32,39,55]}};
 
-return{MODS,ORDEM,FIM,SORTEIO,RESULTADO,definirCalendario,definirReal,horario,infoConcurso,concursosAPartir,sorteioDoDiaAposta,proximosConcursos,nomeConcurso,notaDia,C,frPct,umEm,frJ,frComp,chance1,distAcertos,cobertura2,melhorPar,chancePlano,nf,brl,brlCurto,pctTxt,chanceTxt,dz2,
+return{MODS,ORDEM,FIM,SORTEIO,RESULTADO,frCmp,KMAX,precoK,distK,chanceK,premiosK,BOLAO,regraBolao,chanceBolao,boloesQueCabem,menorCotaBolao,opcoesDoDia,planoOpcao,calculoDe,definirCalendario,definirReal,horario,infoConcurso,concursosAPartir,sorteioDoDiaAposta,proximosConcursos,nomeConcurso,notaDia,C,frPct,umEm,frJ,frComp,chance1,distAcertos,cobertura2,melhorPar,chancePlano,nf,brl,brlCurto,pctTxt,chanceTxt,dz2,
   rngSemente,rngCripto,hash,embaralhar,ordem,dn,ymd,dow,segunda,isoDia,deIso,SEM,SEMC,MES,dataLonga,dataCurta,hhmm,agoraBR,
   ehSorteio,concursoNoDia,diaDoConcurso,sorteiosDesde,ultimoConcurso,resultadoDisponivel,sorteioSim,estimativaSim,premiacaoSim,historicoSim,VICIO,
   pQui2,testeJustica,testeMemoria,atrasos,laboratorio,ESTRAT,contextoPop,popularidade,gerarJogos,teimosinha,comparaMesmoDinheiro,
@@ -755,10 +831,84 @@ const primeiraMod=()=>O.find(k=>S.prefs.mods[k])||'lotofacil';
 const hojeDec=()=>S.decisoes[chave(agora())];
 function reais(s){s=String(s||'').replace(/[^\d,.]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1||/\.\d{3}$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isFinite(v)?Math.round(v*100):null;}
 const lerNums=s=>(String(s||'').match(/\d+/g)||[]).map(Number);
-function validarJogo(m,v){if(v.length!==m.b)return 'São '+m.b+' números; você digitou '+v.length+'.';if(v.some(x=>x<1||x>m.N))return 'Use números de 1 a '+m.N+'.';if(new Set(v).size!==v.length)return 'Há números repetidos.';return '';}
+function validarJogo(m,v,k){k=k||m.b;if(v.length!==k)return 'São '+k+' números; você digitou '+v.length+'.';if(v.some(x=>x<1||x>m.N))return 'Use números de 1 a '+m.N+'.';if(new Set(v).size!==v.length)return 'Há números repetidos.';return '';}
 const bolas=(l,cls)=>l.map(x=>'<span class="bola'+(cls?' '+cls:'')+'">'+J.dz2(x)+'</span>').join('');
 const dinheiro=c=>S.prefs.ocultar?'R$ •••':J.brl(c);
 let tt=null;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3000);}
+
+
+/* ---------- mais opções, bolões e calculadora ---------- */
+const pctOuUm=a=>{const p=J.frPct(a);return p>=1?J.pctTxt(p):'1 em '+J.nf(J.umEm(a));};
+const descPlano=p=>{const m=M[p.id];return (p.k||m.d)>m.d?'1 aposta de '+p.k+' números':p.n===1?'1 jogo simples':'2 jogos simples';};
+const descOp=x=>{const m=M[x.id];return (x.k||m.d)>m.d?'1 aposta de '+x.k+' números':x.n===1?'1 jogo':'2 jogos';};
+const descBolao=x=>(x.b===1?'1 aposta':x.b+' apostas')+' de '+x.k+' números';
+function rotConf(m,k){return (k.k>m.d?k.n+' acertos em '+k.k+' números':k.n+' acertos')+(k.premios.length?' · '+k.premios.map(z=>(z.q>1?z.q+'× ':'')+esc(m.faixaNome[z.j])).join(', '):'');}
+const chancesTxt=(pq,pp,qx,px)=>'<span>Algum prêmio: <b>'+(qx===false?'cerca de ':'')+pctOuUm(pq)+'</b> · Principal: <b>'+(px===false?'cerca de ':'')+'1 em '+J.nf(J.umEm(pp))+'</b></span>';
+// verba de hoje para as opções: o mesmo saldo que a decisão usa
+function verbaHoje(ag){const P=S.prefs,mp=J.custosPorDia(apostasModo());return Math.max(0,Math.min(P.tetoDiario-J.gastoDia(mp,ag.dia),P.tetoMensal-J.gastoMes(mp,ag.dia)));}
+function opcoesHTML(D,ag,cons){if(D.tipo!=='jogo'||S.apostas.some(a=>a.decisao===D.id))return '';
+  const sal=D.saldo&&D.saldo.usavel!=null?D.saldo.usavel:verbaHoje(ag),o=J.opcoesDoDia(cons,S.prefs,sal),p=D.plano;
+  const atual=x=>x.id===p.id&&(x.k||M[x.id].d)===(p.k||M[p.id].d)&&x.n===p.n;
+  const ind=o.individuais.map(x=>'<li class="op m-'+x.id+'"><div class="op-t"><b>'+M[x.id].nome+' · '+descOp(x)+'</b><span class="op-v">'+J.brl(x.custo)+'</span></div>'+chancesTxt(x.pq,x.pp)+'<span class="mini">O prêmio é todo seu.</span>'
+    +(atual(x)?'<span class="chip ok">Escolhida</span>':'<button class="btn" data-a="escolher" data-id="'+x.id+'" data-n="'+x.n+'" data-k="'+x.k+'">Escolher esta</button>')+'</li>').join('');
+  const bol=o.boloes.map(x=>cartaoBolao(x)).join('');
+  const ac=o.acima.length?'<details class="dt"><summary>Acima do seu limite de hoje</summary><div class="dt-c"><ul class="lista-s">'+o.acima.map(x=>'<li><b>'+M[x.id].nome+' · '+(x.tipo==='bolao'?'cota de bolão a partir de '+J.brl(x.pago):descOp(x)+' por '+J.brl(x.custo))+'</b><br><span class="mini">'+(x.tipo==='bolao'?'Bolão de '+descBolao(x)+', '+x.q+' cotas. ':'')+'Algum prêmio: '+(x.tipo==='bolao'&&!x.exatoQ?'cerca de ':'')+pctOuUm(x.pq)+' · Principal: 1 em '+J.nf(J.umEm(x.pp))+'</span></li>').join('')+'</ul><p class="mini">Para poder escolher estas, aumente o limite em Ajustes.</p></div></details>':'';
+  return '<section class="bloco" id="opcoes"><h2>Mais opções para hoje</h2><p class="mini">Todas cabem no seu limite de hoje ('+J.brl(sal)+'). As chances são exatas, calculadas pelas combinações possíveis. Em ordem de '+(o.obj==='principal'?'chance do prêmio principal':'chance de algum prêmio')+'.</p>'
+    +'<h3>Apostas suas</h3><ul class="ops">'+ind+'</ul>'
+    +(bol?'<h3>Cotas de bolão</h3><p class="mini">No bolão a chance é do grupo inteiro, e o prêmio é dividido pelas cotas.</p><ul class="ops">'+bol+'</ul>':'')
+    +ac+'<a class="btn w100" href="#loterias" data-a="ir-boloes">Ver todos os bolões e a calculadora</a></section>';}
+function cartaoBolao(x){return '<li class="op m-'+x.id+'"><div class="op-t"><b>'+M[x.id].nome+' · bolão de '+descBolao(x)+'</b><span class="op-v">'+J.brl(x.pago)+'</span></div><span>Chance do bolão:</span>'+chancesTxt(x.pq,x.pp,x.exatoQ,x.exatoP)
+  +'<span class="mini">'+x.q+' cotas: você recebe 1/'+x.q+' do prêmio. Cota de '+J.brl(x.cota)+' mais 35% de tarifa pelo app ou site da CAIXA.</span><button class="btn" data-a="bolao" data-id="'+x.id+'" data-k="'+x.k+'" data-b="'+x.b+'" data-q="'+x.q+'">Como entrar</button></li>';}
+// o que a mesma quantia compraria em apostas suas (para comparar com a cota)
+function mesmoDinheiro(m,valor){const n=Math.floor(valor/m.preco);if(n<1)return '';const ch=n===1?J.chance1(m,'qualquer'):n===2?J.chancePlano(m,2,'qualquer').pq:J.chanceBolao(m,m.d,n).pq;
+  return '<p class="mini">Com os mesmos '+J.brl(valor)+' você faria '+(n===1?'1 jogo seu':n+' jogos seus')+': algum prêmio '+(n>2?'cerca de ':'')+pctOuUm(ch)+', com o prêmio inteiro para você.</p>';}
+function blocoChancesBolao(m,k,b,q,pago){const ch=J.chanceBolao(m,k,b);
+  return '<div class="rec"><b>Chance do bolão inteiro</b><br>Algum prêmio: '+(ch.exatoQ?'':'cerca de ')+pctOuUm(ch.pq)+'<br>Prêmio principal: '+(ch.exatoP?'':'cerca de ')+'1 em '+J.nf(J.umEm(ch.pp))+'</div>'
+    +(ch.exatoQ&&ch.exatoP?'':'<p class="mini">“Cerca de” vale para apostas diferentes entre si, escolhidas ao acaso; o valor exato depende dos números de cada aposta.</p>')
+    +(pago?mesmoDinheiro(m,pago):'')+'<p class="mini">Na média, o bolão não muda quanto volta por real: você troca o prêmio inteiro por uma chance maior de receber uma parte. A tarifa de 35% deixa a cota mais cara.</p>';}
+function sheetBolao(id,k,b,q){const m=M[id],r=J.regraBolao(m,k,b,q),cota=Math.ceil(r.total/q-1e-9),pago=Math.round(cota*1.35),dados='data-id="'+id+'" data-k="'+k+'" data-b="'+b+'" data-q="'+q+'"';
+  abrir('<h2 id="sheet-t">Bolão de '+m.nome+'</h2>','<dl class="lot-n m-'+id+'"><div><dt>Formato</dt><dd>'+descBolao({k,b})+'</dd></div><div><dt>Cotas</dt><dd>'+q+'</dd></div><div><dt>Valor do bolão</dt><dd>'+J.brl(r.total)+'</dd></div><div><dt>Sua cota</dt><dd>'+J.brl(cota)+'</dd></div><div><dt>Com a tarifa de 35%</dt><dd>'+J.brl(pago)+'</dd></div><div><dt>Sua parte do prêmio</dt><dd>1/'+q+'</dd></div></dl>'
+    +blocoChancesBolao(m,k,b,q,pago)
+    +'<ol class="passos"><li>No app ou site <b>Loterias CAIXA</b>, entre na área de bolões (ou peça numa lotérica).</li><li>Escolha a '+m.nome+' e procure um bolão com <b>'+descBolao({k,b})+'</b>. Se não achar igual, quanto mais combinações o bolão tiver, maior a chance do grupo.</li><li>Antes de pagar, confira o bolão que achou na calculadora.</li><li>Depois de comprar, toque em <b>Registrar cota</b>.</li></ol>'
+    +'<a class="btn w100" href="https://www.loteriasonline.caixa.gov.br" target="_blank" rel="noopener">Abrir Loterias CAIXA</a><button class="btn w100" data-a="calc-bolao" '+dados+'>Conferir outro bolão na calculadora</button><button class="btn btn-1 w100" data-a="registrar-cota" '+dados+'>Registrar cota</button>');}
+function opcoesK(id,k){const m=M[id];let h='';for(let x=m.d;x<=J.KMAX[id];x++)h+='<option value="'+x+'"'+(x===k?' selected':'')+'>'+x+' números ('+J.brl(J.precoK(m,x))+' por aposta)</option>';return h;}
+function sheetCalc(id,k,b,q){id=id||'lotofacil';const m=M[id];k=k||m.d+1;b=b||1;q=q||10;
+  abrir('<h2 id="sheet-t">Calculadora de bolão</h2>','<p class="mini">Preencha com o bolão que você achou. O app confere as regras da CAIXA e calcula as chances.</p><div class="calc">'
+    +'<div class="campo"><label for="cb-mod">Loteria</label><select class="inp" id="cb-mod">'+O.map(x=>'<option value="'+x+'"'+(x===id?' selected':'')+'>'+M[x].nome+'</option>').join('')+'</select></div>'
+    +'<div class="campo"><label for="cb-k">Números em cada aposta</label><select class="inp" id="cb-k">'+opcoesK(id,k)+'</select></div>'
+    +'<div class="campo"><label for="cb-b">Apostas no bolão</label><select class="inp" id="cb-b">'+[1,2,3,4,5,6,7,8,9,10].map(x=>'<option'+(x===b?' selected':'')+'>'+x+'</option>').join('')+'</select></div>'
+    +'<div class="campo"><label for="cb-q">Cotas do bolão</label><input class="inp" id="cb-q" inputmode="numeric" value="'+q+'"></div>'
+    +'<div class="campo"><label for="cb-t">Onde vai comprar</label><select class="inp" id="cb-t"><option value="0.35">App ou site da CAIXA (tarifa de 35%)</option><option value="0">Bolão do seu grupo, sem tarifa</option></select></div>'
+    +'<div id="cb-out"></div></div>');calcBolao();}
+function calcBolao(){const o=$('#cb-out');if(!o)return;const id=$('#cb-mod').value,m=M[id],k=+$('#cb-k').value,b=+$('#cb-b').value,q=parseInt($('#cb-q').value,10)||0,t=+$('#cb-t').value;
+  const r=J.regraBolao(m,k,b,q),cota=q>0?Math.ceil(r.total/q-1e-9):0,pago=Math.round(cota*(1+t));
+  o.innerHTML='<dl class="lot-n m-'+id+'"><div><dt>Valor do bolão</dt><dd>'+J.brl(r.total)+'</dd></div><div><dt>Sua cota</dt><dd>'+(q>0?J.brl(cota):'—')+'</dd></div><div><dt>Você paga</dt><dd>'+(q>0?J.brl(pago):'—')+'</dd></div><div><dt>Sua parte</dt><dd>'+(q>0?'1/'+q:'—')+'</dd></div></dl>'
+    +(r.ok?'<span class="chip ok">Dentro das regras da CAIXA</span>':'<p class="alerta">'+r.erros.map(esc).join(' ')+'</p>')+blocoChancesBolao(m,k,b,q,q>0&&r.ok?pago:0);}
+function sheetCota(id,k,b,q){const m=M[id],ag=agora(),px=J.proximosConcursos(m,ag,1)[0],r=J.regraBolao(m,k,b,q),pago=Math.round(Math.ceil(r.total/q-1e-9)*1.35);
+  abrir('<h2 id="sheet-t">Registrar cota de bolão</h2>','<p class="mini">O valor conta nos seus limites. Os números do bolão são opcionais: com eles, o app confere o resultado e calcula a sua parte.</p>'
+    +'<div class="campo"><label for="ct-mod">Loteria</label><select class="inp" id="ct-mod">'+O.map(x=>'<option value="'+x+'"'+(x===id?' selected':'')+'>'+M[x].nome+'</option>').join('')+'</select></div>'
+    +'<div class="campo"><label for="ct-num">Concurso</label><input class="inp" id="ct-num" inputmode="numeric" value="'+(px?px.num:'')+'"></div>'
+    +'<div class="campo"><label for="ct-k">Números em cada aposta</label><select class="inp" id="ct-k">'+opcoesK(id,k)+'</select></div>'
+    +'<div class="campo"><label for="ct-q">Cotas do bolão</label><input class="inp" id="ct-q" inputmode="numeric" value="'+q+'"></div>'
+    +'<div class="campo"><label for="ct-val">Valor que você pagou (com a tarifa)</label><div class="dinheiro"><span>R$</span><input id="ct-val" inputmode="decimal" value="'+J.nf(pago/100,2)+'"></div></div>'
+    +'<div class="campo"><label for="ct-jogos">Números das apostas (opcional)</label><textarea class="inp" id="ct-jogos" rows="4" placeholder="Uma aposta por linha, números separados por espaço"></textarea></div>'
+    +'<label class="opc"><input type="checkbox" id="ct-conf"><span><b>Comprei esta cota</b><span>No app ou site da CAIXA, ou numa lotérica.</span></span></label><p class="alerta" id="ct-erro" hidden></p><button class="btn btn-1 w100" data-a="confirmar-cota">Registrar</button>');}
+function confirmarCota(btn){const erro=t=>{const e=$('#ct-erro');e.textContent=t;e.hidden=false;};const id=$('#ct-mod').value,m=M[id],k=+$('#ct-k').value,q=parseInt($('#ct-q').value,10),num=parseInt($('#ct-num').value,10);
+  if(!$('#ct-conf').checked)return erro('Marque “Comprei esta cota” para registrar.');if(!(num>0))return erro('Informe o número do concurso.');if(!(q>=2&&q<=100))return erro('Informe quantas cotas o bolão tem (de 2 a 100).');
+  const val=reais($('#ct-val').value);if(val==null||val<=0)return erro('Informe o valor que você pagou.');
+  const linhas=$('#ct-jogos').value.split('\n').map(x=>x.trim()).filter(Boolean),jogos=[];if(linhas.length>10)return erro('Um bolão tem no máximo 10 apostas.');
+  for(let i=0;i<linhas.length;i++){const v=lerNums(linhas[i]),e=validarJogo(m,v,k);if(e)return erro('Aposta '+(i+1)+': '+e);jogos.push(v.sort((a,b)=>a-b));}
+  const rl=real(),rr=rl?resultadoReal(id,num):null,dia=rr&&rr.dia!=null?rr.dia:J.diaDoConcurso(m,num),ap=J.horario(m,dia).fDia,D=hojeDec(),ag=agora();
+  btn.disabled=true;S.apostas.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),decisao:D&&D.tipo==='jogo'&&ap===ag.dia&&!S.apostas.some(a=>a.decisao===D.id)?D.id:null,mod:id,jogos,concursos:[{num,dia,ap}],custoConcurso:val,total:val,criado:Date.now(),vicio:!rl&&!!S.vicio,real:rl,origem:'bolao',bolao:{q,k,b:jogos.length||null},recebido:{}});
+  invalidarHoje();salvar();fecharSheet();renderTudo();toast('Cota registrada.'+(jogos.length?' Confiro quando sair o resultado.':''));}
+function paginaBoloes(ag,cons){const P=S.prefs,v=verbaHoje(ag),verba=v>0?v:P.tetoDiario;let h='<section class="bloco"><h2>Como funciona o bolão</h2><p>Um grupo divide as apostas e o prêmio. A chance é a do bolão inteiro, e você recebe a parte da sua cota.</p><ul class="mini"><li>Pelo app ou site da CAIXA, cada cota paga 35% de tarifa.</li><li>A CAIXA permite até 10 apostas por bolão, todas com a mesma quantidade de números, e limita as cotas conforme os números.</li><li>Na média, o bolão não muda quanto volta por real: ele troca o prêmio inteiro por mais chance de receber uma parte.</li></ul><button class="btn btn-1 w100" data-a="calc-bolao">Abrir a calculadora de bolão</button></section>';
+  h+='<p class="mini">Bolões com cota de até '+J.brl(verba)+(v>0?' (o que sobra do seu limite de hoje)':' (seu limite diário; hoje o limite já foi usado)')+', em ordem de chance de algum prêmio.</p>';
+  for(const id of O){if(!P.mods[id])continue;const m=M[id],bs=J.boloesQueCabem(m,verba);
+    if(!bs.length){const mc=J.menorCotaBolao(m);h+='<section class="bloco m-'+id+'"><h2>'+m.nome+'</h2><p>Nenhum bolão cabe em '+J.brl(verba)+'. A cota mais barata possível custa '+J.brl(mc.pago)+' com a tarifa (bolão de '+descBolao(mc)+', '+mc.q+' cotas).</p></section>';continue;}
+    const porQ=bs.slice().sort((a,b)=>J.frCmp(b.pq,a.pq)||a.pago-b.pago),porP=bs.slice().sort((a,b)=>J.frCmp(b.pp,a.pp)||a.pago-b.pago),vis=[],ja=new Set();
+    for(const x of porQ.slice(0,3).concat(porP.slice(0,2))){const key=x.k+'|'+x.b;if(!ja.has(key)){ja.add(key);vis.push(x);}}
+    h+='<section class="bloco m-'+id+'"><h2>'+m.nome+'</h2><ul class="ops">'+vis.map(cartaoBolao).join('')+'</ul></section>';}
+  return h;}
 
 /* ---------- folha (bottom sheet) ---------- */
 let foco=null;
@@ -784,7 +934,7 @@ function renderTudo(){renderFaixa();render(vista);}
 /* ---------- HOJE ---------- */
 function renderHoje(){const ag=agora(),cons=J.concursosDoDia(ag,cenDados(),dadosEng()),D=S.decisoes[chave(ag)];
   let h='<header class="tt"><h1>Hoje</h1><p class="sub">'+esc(cap(J.dataLonga(ag.dia)))+' · '+hora(ag)+' em Brasília</p></header>';
-  h+=D?cartao(D,ag)+blocoConcursos(cons,ag):blocoConcursos(cons,ag)+chamada();
+  h+=D?cartao(D,ag)+opcoesHTML(D,ag,cons)+blocoConcursos(cons,ag):blocoConcursos(cons,ag)+chamada();
   h+=blocoSemana(ag);$('#v-hoje').innerHTML=h;}
 function blocoConcursos(cons,ag){const P=S.prefs,vis=cons.filter(c=>P.mods[c.id]);
   if(!vis.length)return '<section class="bloco"><h2>Concursos de hoje</h2><p>Nenhuma loteria ativada. Escolha as loterias em <a href="#ajustes">Ajustes</a>.</p></section>';
@@ -808,13 +958,12 @@ function pontos(p){const n=Math.round(p);let s='';for(let i=0;i<100;i++)s+='<i'+
 function cartao(D,ag){const reg=S.apostas.find(a=>a.decisao===D.id);
   if(D.tipo==='jogo'){const p=D.plano,m=M[p.id];
     return '<article class="veredito m-'+p.id+'" aria-live="polite"><div class="v-top"><span class="v-rot">'+esc(D.titulo)+'</span><span>'+m.nome+' · concurso '+p.num+(p.nome?' · '+esc(p.nome):'')+'</span></div><div class="v-palavra">Jogo</div>'
-     +'<p class="v-plano">'+(p.n===1?'1 jogo simples':'2 jogos simples')+' de '+m.nome+' por <b>'+J.brl(p.custo)+'</b>. '+cap(prazoTxt(p,D.dia))+'.</p>'
+     +'<p class="v-plano">'+descPlano(p)+' de '+m.nome+' por <b>'+J.brl(p.custo)+'</b>. '+cap(prazoTxt(p,D.dia))+'.</p>'
      +'<div class="v-chance"><div class="pontos" role="img" aria-label="Cerca de '+Math.round(p.pq.pct)+' em cada 100 sorteios dão algum prêmio">'+pontos(p.pq.pct)+'</div><dl class="v-num"><div><dt>Algum prêmio</dt><dd>'+J.pctTxt(p.pq.pct)+'</dd></div><div><dt>Nenhum prêmio</dt><dd>'+J.pctTxt(p.nenhum.pct)+'</dd></div><div><dt>Prêmio principal</dt><dd>1 em '+J.nf(p.pp.umEm)+'</dd></div></dl></div>'
      +'<p class="v-motivo">'+esc(D.motivo)+'</p><p class="v-saldo">Se apostar, sobram '+J.brl(D.saldo.depoisDia)+' para hoje e '+J.brl(D.saldo.depoisMes)+' para o mês.</p>'
      +jogosHTML(D,reg)
      +'<details class="dt"><summary>Por que estes números?</summary><div class="dt-c">'+porQue(D)+'</div></details>'
-     +'<details class="dt"><summary>Teimosinha: vale a pena?</summary><div class="dt-c">'+teimDecisao(D,ag)+'</div></details>'
-     +alternativasHTML(D)
+     +((p.k||m.d)>m.d?'':'<details class="dt"><summary>Teimosinha: vale a pena?</summary><div class="dt-c">'+teimDecisao(D,ag)+'</div></details>')
      +'<details class="dt"><summary>Como foi calculado</summary><div class="dt-c"><ul>'+D.calculo.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></details>'
      +(reg?'':'<div class="acoes"><button class="btn" data-a="outros">Gerar outros números</button><button class="btn" data-a="redecidir">Decidir de novo</button></div>')+'</article>';}
   const pal={passo:'Passo',naosei:'Não sei',semsorteio:'Folga'}[D.tipo]||'Passo';
@@ -836,6 +985,7 @@ function porQue(D){const p=D.plano,m=M[p.id],ci=D.ciencia||{},tot=J.nf(Number(J.
   if(ci.confirmado)it.push('<li><b>Vício detectado no histórico'+(ci.fonte==='sim'?' (modo de teste)':'')+'.</b> Os números não estão saindo por igual, e o padrão se repete nas duas metades. Por isso favoreci '+favTxt(ci.favorecidos)+'.</li>');
   else if(ci.suspeito)it.push('<li><b>Sinal fraco, não confirmado.</b> Nos '+J.nf(ci.T||0)+' concursos '+tipoH+' mais recentes, o teste deu um sinal ('+pTxt(ci.p)+'), mas ele não se repetiu nas duas metades do histórico. Pode ser acaso, então sorteei as dezenas de forma justa, com o gerador aleatório do aparelho.</li>');
   else it.push('<li><b>O sorteio parece justo.</b> Analisei '+J.nf(ci.T||0)+' concursos '+tipoH+' e nada saiu do normal ('+pTxt(ci.p==null?1:ci.p)+'). Então sorteei as dezenas de forma justa, com o gerador aleatório do aparelho.</li>');
+  if((p.k||m.d)>m.d)it.push('<li><b>Mais números, mais combinações.</b> Uma aposta de '+p.k+' números vale '+J.nf(Number(J.C(p.k,m.d)))+' jogos simples de uma vez. A chance sobe na mesma proporção do preço.</li>');
   if(p.n===2)it.push('<li><b>Dois jogos que se completam.</b> Eles dividem '+D.s+' dezenas, a combinação que cobre mais resultados: '+J.nf(Number(p.pq.n))+' de '+tot+(D.disjunto?'. E os dois nunca ganham no mesmo resultado, então nenhuma chance se desperdiça.':'.')+'</li>');
   const niv=(D.pop||[]).map(x=>x.nivel);
   it.push('<li><b>Para dividir menos o prêmio.</b> Gerei '+J.nf(D.amostras||400)+' combinações e fiquei com a menos popular (popularidade estimada: '+(niv.length?niv.join(' e '):'baixa')+'). Evito datas, sequências, desenhos no volante, os números do último resultado e os “quentes” dos rankings. Isso não aumenta a chance; aumenta quanto você leva se ganhar.</li>');
@@ -853,7 +1003,7 @@ function alternativasHTML(D){const L=(D.alternativas||[]).map(a=>'<li><b>'+M[a.i
 function ajudaJR(){return '<div class="jr"><b>Jogo responsável</b><p>Se apostar estiver pesando, a CAIXA tem o programa Jogo Responsável: <a href="https://www.caixa.gov.br/jogo-responsavel" target="_blank" rel="noopener">caixa.gov.br/jogo-responsavel</a> e o telefone 0800 726 0207 (opção 7, depois 3). Os CAPS da sua cidade também atendem.</p></div>';}
 
 /* ---------- decidir ---------- */
-function numerar(D){const p=D.plano,m=M[p.id],c=ciencia(p.id),tj=c.just;const g=J.gerarJogos(m,p.n,p.s,{hist:c.h.lista,pesos:tj.confirmado?tj.pesos:null});
+function numerar(D){const p=D.plano,m=M[p.id],c=ciencia(p.id),tj=c.just;const g=J.gerarJogos(m,p.n,p.s,{hist:c.h.lista,pesos:tj.confirmado?tj.pesos:null,k:p.k&&p.k>m.d?p.k:0});
   D.jogos=g.jogos;D.s=g.s;D.msgIdx=J.rngCripto().int(97);D.pop=g.pops.map(x=>({nivel:x.nivel,sinais:x.sinais}));D.amostras=g.amostras;
   D.ciencia={T:tj.T,p:tj.p,confirmado:tj.confirmado,suspeito:tj.suspeito,fonte:c.h.fonte,favorecidos:tj.confirmado?topo(tj,m.d):null};D.disjunto=p.n===2&&BigInt(p.pq.n)===2n*J.chance1(m,'qualquer')[0];}
 function podar(){const ks=Object.keys(S.decisoes).sort((a,b)=>(S.decisoes[b].criado||0)-(S.decisoes[a].criado||0));for(const k of ks.slice(40))delete S.decisoes[k];}
@@ -867,7 +1017,8 @@ function invalidarHoje(){const k=chave(agora()),D=S.decisoes[k];if(D&&!S.apostas
 let uiLot='prox';
 const CATALOGO=[['Lotomania','20 dezenas de 00 a 99; o jogo tem 50 números e zero acertos também premia.',1],['Dupla Sena','Dois sorteios no mesmo concurso; o mesmo jogo concorre nos dois.',1],['Timemania','Dezenas e o Time do Coração.',1],['Dia de Sorte','Dezenas e o Mês de Sorte.',1],['Super Sete','Sete colunas, um dígito em cada.',1],['+Milionária','Dezenas e trevos; a faixa depende das duas contagens.',1],['Federal','Bilhetes e extrações; sem cálculo de dezenas.',0],['Loteca','Resultados de partidas; sem cálculo de dezenas.',0],['Instantânea','Sem concurso diário de dezenas.',0]];
 function renderLoterias(){const ag=agora(),cons=J.concursosDoDia(ag,cenDados(),dadosEng());
-  let h='<header class="tt"><h1>Loterias</h1><p class="sub">Próximos concursos, últimos resultados e o catálogo da CAIXA.</p></header><div class="seg" role="group" aria-label="O que ver">'+[['prox','Próximos concursos'],['res','Últimos resultados']].map(([k,t])=>'<button data-a="lot" data-k="'+k+'" aria-pressed="'+(uiLot===k)+'">'+t+'</button>').join('')+'</div>';
+  let h='<header class="tt"><h1>Loterias</h1><p class="sub">Próximos concursos, últimos resultados, bolões e o catálogo da CAIXA.</p></header><div class="seg" role="group" aria-label="O que ver">'+[['prox','Próximos'],['res','Resultados'],['bol','Bolões']].map(([k,t])=>'<button data-a="lot" data-k="'+k+'" aria-pressed="'+(uiLot===k)+'">'+t+'</button>').join('')+'</div>';
+  if(uiLot==='bol'){$('#v-loterias').innerHTML=h+paginaBoloes(ag,cons);return;}
   h+=O.map(id=>uiLot==='prox'?cartaoProx(id,ag,cons):cartaoUlt(id,ag)).join('');
   h+='<section class="bloco"><h2>Outras loterias da CAIXA</h2><p class="mini">O cálculo e a conferência delas chegam na próxima etapa, depois de validar as regras de cada uma.</p><ul class="cat">'+CATALOGO.map(([n,d,t])=>'<li><div><b>'+n+'</b><span>'+d+'</span></div><span class="chip'+(t?' warn':'')+'">'+(t?'Próxima etapa':'Só consulta')+'</span></li>').join('')+'</ul><a class="btn w100" href="https://loterias.caixa.gov.br/Paginas/regras-sorteios.aspx" target="_blank" rel="noopener">Regras e calendário na CAIXA</a></section>';
   $('#v-loterias').innerHTML=h;}
@@ -927,8 +1078,9 @@ function situacao(a,ag){const m=M[a.mod];return a.concursos.map(c=>{let res,pr;
   if(a.real){const r=resultadoReal(a.mod,c.num);if(!r)return{c,pend:true};res=r.dz;pr=premReal(a.mod,c.num);}
   else{if(!J.resultadoDisponivel(m,c.num,ag))return{c,pend:true};res=J.sorteioSim(m,c.num,!!a.vicio);pr=J.premiacaoSim(m,c.num);}
   const conf=a.jogos.map(j=>J.conferir(m,j,res));let total=0,indet=false,semRateio=false;
-  for(const k of conf)if(k.faixa!=null){if(m.fixos[k.faixa])total+=m.fixos[k.faixa];else{const l=pr&&pr.linhas.find(x=>x.j===k.faixa);if(l&&l.g>0&&l.v!=null)total+=l.v;else{indet=true;if(!pr||!l||l.g==null)semRateio=true;}}}
-  return{c,res,conf,total,indet,semRateio};});}
+  for(const k of conf)for(const z of k.premios){if(m.fixos[z.j])total+=m.fixos[z.j]*z.q;else{const l=pr&&pr.linhas.find(x=>x.j===z.j);if(l&&l.g>0&&l.v!=null)total+=l.v*z.q;else{indet=true;if(!pr||!l||l.g==null)semRateio=true;}}}
+  if(a.bolao&&a.bolao.q>1)total=Math.floor(total/a.bolao.q);
+  return{c,res,conf,total,indet,semRateio,semJogos:!a.jogos.length};});}
 function resumo(ag){const AP=apostasModo(),mp=J.custosPorDia(AP),[y,mo]=J.ymd(ag.dia);let pr=0,rec=0,pend=0,custoL=0;
   for(const a of AP)for(const s of situacao(a,ag)){const[y2,m2]=J.ymd(s.c.ap!=null?s.c.ap:s.c.dia);if(y2!==y||m2!==mo||s.pend)continue;custoL+=a.custoConcurso;pr+=s.total;if(a.recebido&&a.recebido[s.c.num])rec+=s.total;else pend+=s.total;}
   return{gm:J.gastoMes(mp,ag.dia),pr,rec,pend,liq:pr-custoL};}
@@ -943,10 +1095,10 @@ function cartaoAposta(a,ag){const m=M[a.mod];
   const linhas=situacao(a,ag).map(s=>{if(s.pend){const hs=J.horario(m,s.c.dia).sorteio,passou=ag.dia>s.c.dia||(ag.dia===s.c.dia&&ag.min>=hs+20);
       return '<div class="conc"><div class="conc-t"><b>Concurso '+s.c.num+'</b><span class="chip warn">Aguardando resultado</span></div><p class="mini">'+(passou&&a.real?'O resultado ainda não chegou ao app. Confiro sozinho assim que for publicado.':'Sorteio em '+J.dataCurta(s.c.dia)+' às '+J.hhmm(hs)+'.')+'</p>'+a.jogos.map(j=>'<div class="bolas">'+bolas(j,'neutra')+'</div>').join('')+'</div>';}
     const chip=s.indet?'<span class="chip warn">'+(s.semRateio?'Prêmio: valor a confirmar':'Prêmio de valor indeterminado')+'</span>':s.total>0?'<span class="chip ok">Prêmio: '+dinheiro(s.total)+'</span>':'<span class="chip">Sem prêmio</span>';
-    return '<div class="conc"><div class="conc-t"><b>Concurso '+s.c.num+'</b>'+chip+'</div><p class="mini">Resultado: '+s.res.map(J.dz2).join(' ')+'</p>'+s.conf.map((k,i)=>'<div class="bil"><span class="b-rot">Jogo '+(i+1)+' · '+k.n+' acertos'+(k.faixa!=null?' · '+esc(m.faixaNome[k.faixa]):'')+'</span><div class="bolas">'+a.jogos[i].map(x=>'<span class="bola'+(k.ac.includes(x)?'':' erro')+'">'+J.dz2(x)+'</span>').join('')+'</div></div>').join('')
+    return '<div class="conc"><div class="conc-t"><b>Concurso '+s.c.num+'</b>'+(s.semJogos?'<span class="chip">Confira no comprovante</span>':chip)+'</div><p class="mini">Resultado: '+s.res.map(J.dz2).join(' ')+(s.semJogos?'. Os números deste bolão não foram registrados no app.':'')+(a.bolao&&!s.semJogos?'. O prêmio mostrado já é a sua parte (1/'+a.bolao.q+').':'')+'</p>'+s.conf.map((k,i)=>'<div class="bil"><span class="b-rot">Jogo '+(i+1)+' · '+rotConf(m,k)+'</span><div class="bolas">'+a.jogos[i].map(x=>'<span class="bola'+(k.ac.includes(x)?'':' erro')+'">'+J.dz2(x)+'</span>').join('')+'</div></div>').join('')
       +(s.indet?'<p class="mini">'+(s.semRateio?'O valor dessa faixa ainda não está guardado no app. Confira no app da CAIXA.':'Nesta simulação ninguém mais acertou essa faixa, então o valor por aposta fica indeterminado.')+'</p>':'')
       +(s.total>0?'<label class="chave"><span>Prêmio recebido</span><input type="checkbox" class="sw-in" data-rec="'+a.id+'" data-num="'+s.c.num+'"'+(a.recebido&&a.recebido[s.c.num]?' checked':'')+'><span class="sw" aria-hidden="true"></span></label>':'')+'</div>';}).join('');
-  return '<article class="aposta m-'+a.mod+'"><div class="ap-t"><div><b>'+m.nome+'</b><span class="mini">'+(a.concursos.length>1?a.concursos.length+' concursos (Teimosinha)':'Concurso '+a.concursos[0].num)+' · '+dinheiro(a.total)+(a.origem==='externa'?' · registrada por fora':'')+'</span></div><button class="ico" data-a="menu-aposta" data-ap="'+a.id+'" aria-label="Corrigir ou excluir esta aposta">⋯</button></div>'+linhas+'</article>';}
+  return '<article class="aposta m-'+a.mod+'"><div class="ap-t"><div><b>'+m.nome+(a.bolao?' · cota de bolão':'')+'</b><span class="mini">'+(a.concursos.length>1?a.concursos.length+' concursos (Teimosinha)':'Concurso '+a.concursos[0].num)+' · '+dinheiro(a.total)+(a.bolao?' · 1 de '+a.bolao.q+' cotas':a.origem==='externa'?' · registrada por fora':'')+'</span></div><button class="ico" data-a="menu-aposta" data-ap="'+a.id+'" aria-label="Corrigir ou excluir esta aposta">⋯</button></div>'+linhas+'</article>';}
 function exemplo(ag){const m=M.lotofacil,ul=ultimoDe('lotofacil',ag);if(!ul)return '';const u=ul.num,res=ul.dz,j=J.ordem(25,J.rngSemente(J.hash('exemplo|'+u)),null).slice(0,15).sort((a,b)=>a-b),k=J.conferir(m,j,res);
   return '<section class="aposta m-lotofacil exemplo"><div class="ap-t"><div><b>Exemplo de conferência</b><span class="mini">Lotofácil · concurso '+u+' · só ilustração</span></div></div><div class="bil"><span class="b-rot">'+k.n+' acertos'+(k.faixa!=null?' · '+(m.fixos[k.faixa]?'prêmio de '+J.brl(m.fixos[k.faixa]):'faixa com rateio'):' · sem prêmio')+'</span><div class="bolas">'+j.map(x=>'<span class="bola'+(k.ac.includes(x)?'':' erro')+'">'+J.dz2(x)+'</span>').join('')+'</div></div><p class="mini">Bolas cheias são os acertos. É assim que suas apostas aparecem depois do sorteio.</p></section>';}
 function fonteTxt(id,h){return h.fonte==='real'?'Resultados reais, conferidos em fontes abertas que copiam os dados da CAIXA (ValorFinal, API Loterias CAIXA e loterias.json).':h.fonte==='arquivo'?'Fonte: o arquivo que você carregou (“'+esc(HR[id].meta.arquivo)+'”), não oficial.':'Resultados simulados para a demonstração'+(S.vicio?', com globo viciado de teste':'')+'.';}
@@ -1011,7 +1163,7 @@ function sheetRegistrar(){const D=hojeDec();if(!D||D.tipo!=='jogo')return;const 
 function confirmarRegistro(btn){const D=hojeDec();if(!D||D.tipo!=='jogo')return;if(S.apostas.some(a=>a.decisao===D.id)){fecharSheet();toast('Esta aposta já estava registrada.');return;}
   const p=D.plano,m=M[p.id],erro=t=>{const e=$('#rerro');e.textContent=t;e.hidden=false;};
   if(!$('#rconf').checked)return erro('Marque “Apostei de verdade” para registrar.');
-  const jogos=[];for(let i=0;i<D.jogos.length;i++){const v=lerNums($('#rj'+i).value),e=validarJogo(m,v);if(e)return erro('Jogo '+(i+1)+': '+e);jogos.push(v.sort((a,b)=>a-b));}
+  const jogos=[];for(let i=0;i<D.jogos.length;i++){const v=lerNums($('#rj'+i).value),e=validarJogo(m,v,p.k||m.d);if(e)return erro('Jogo '+(i+1)+': '+e);jogos.push(v.sort((a,b)=>a-b));}
   const N=+$('#rteim').value||1,val=reais($('#rval').value);if(val==null||val<=0)return erro('Informe o valor pago.');
   btn.disabled=true;const cs=J.concursosAPartir(m,p.dia,N),rl=!!D.real;
   S.apostas.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),decisao:D.id,mod:p.id,jogos,concursos:cs.map((c,i)=>({num:p.num+i,dia:c.dia,ap:i===0&&p.ap!=null?p.ap:c.ap})),custoConcurso:Math.round(val/N),total:val,criado:Date.now(),vicio:!rl&&!!S.vicio,real:rl,origem:'sugestao',recebido:{}});
@@ -1042,8 +1194,8 @@ function usarArquivo(){if(!upTemp)return;const{id,lista,meta}=upTemp,o={meta,dad
   S.fonte[id]='arquivo';uiCi=id;limpar();invalidarHoje();salvar();fecharSheet();if(vista!=='ciencia')location.hash='#ciencia';else renderCiencia();toast('Histórico real carregado.');}
 async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok);}catch(e){abrir('<h2 id="sheet-t">Copiar</h2>','<p>Toque e segure no texto para copiar.</p><textarea class="inp area" readonly rows="7" aria-label="Texto para copiar">'+esc(txt)+'</textarea>');setTimeout(()=>{const t=$('#sheet-c textarea');if(t){t.focus();t.select();}},60);}}
 function copiarJogos(){const D=hojeDec();if(!D||!D.jogos)return;const p=D.plano,m=M[p.id];copiar(m.nome+', concurso '+p.num+' ('+J.dataCurta(p.dia)+')\n'+D.jogos.map((j,i)=>'Jogo '+(i+1)+': '+j.map(J.dz2).join(' ')).join('\n'),'Jogos copiados.');}
-const AJUDA={hoje:['Veja os concursos de hoje: até que horas dá para apostar, o preço e o prêmio estimado. Toque num concurso para ver o último resultado.','Toque em <b>Decidir por mim</b>. O app confere seus limites e compara as loterias de hoje.','Se der <b>Jogo</b>, toque em Ver jogos, copie os números e aposte no app ou site da CAIXA.','Toque em qualquer número para ler a mensagem de esperança ou oração dele.','Depois de apostar, toque em <b>Registrar aposta</b>. A conferência acontece sozinha na aba Histórico.','Se der <b>Passo</b>, hoje não vale gastar. O motivo aparece logo abaixo.'],
-  loterias:['Em Próximos concursos você vê horário, preço, prêmio estimado e os próximos sorteios de cada loteria.','Em Últimos resultados você vê as dezenas e a premiação por faixa.','No fim estão as outras loterias da CAIXA e o que o app já faz com cada uma.'],
+const AJUDA={hoje:['Veja os concursos de hoje: até que horas dá para apostar, o preço e o prêmio estimado. Toque num concurso para ver o último resultado.','Toque em <b>Decidir por mim</b>. O app confere seus limites e compara as loterias de hoje.','Se der <b>Jogo</b>, toque em Ver jogos, copie os números e aposte no app ou site da CAIXA.','Toque em qualquer número para ler a mensagem de esperança ou oração dele.','Depois de apostar, toque em <b>Registrar aposta</b>. A conferência acontece sozinha na aba Histórico.','Se der <b>Passo</b>, hoje não vale gastar. O motivo aparece logo abaixo.','Quando der <b>Jogo</b>, veja <b>Mais opções para hoje</b>: outras loterias, mais jogos e cotas de bolão, todas com a chance exata. Toque em <b>Escolher esta</b> para trocar.'],
+  loterias:['Em Próximos concursos você vê horário, preço, prêmio estimado e os próximos sorteios de cada loteria.','Em Últimos resultados você vê as dezenas e a premiação por faixa.','Em Bolões você vê os bolões com mais chance que cabem no seu limite e usa a calculadora para conferir qualquer bolão antes de comprar.','No fim estão as outras loterias da CAIXA e o que o app já faz com cada uma.'],
   ciencia:['Escolha a loteria no topo.','O sorteio é justo? mostra o volante colorido: cada número pintado conforme saiu mais ou menos que o esperado.','As estratégias famosas são testadas contra o acaso, usando só o que se sabia antes de cada sorteio.','Em Dividir menos o prêmio, teste qualquer jogo para ver se ele é popular.','A calculadora de Teimosinha mostra custo, chance no período e se cabe nos seus limites.','Tudo roda nos resultados reais, que se atualizam sozinhos.'],
   historico:['Meus jogos: as apostas que você registrou, conferidas sozinhas, com o balanço do mês.','Simulações: teste um jogo em todos os concursos passados.','Resultados: todos os concursos, com busca por número.'],
   ajustes:['Defina quanto pode gastar por dia e por mês e em quantos dias da semana quer jogar.','Escolha o que quer ganhar: qualquer prêmio ou o prêmio principal.','Em Resultados, veja quando os dados foram atualizados; lá também fica o modo demonstração.','Use Copiar backup para guardar seus dados.']};
@@ -1110,20 +1262,32 @@ const A={
  'restaurar-ok':()=>{let o=null;try{o=JSON.parse($('#rest-txt').value);}catch(e){}if(!o||o.v!==1||!Array.isArray(o.apostas)){const e=$('#rest-erro');e.textContent='Este texto não é um backup válido.';e.hidden=false;return;}S=mesclar(S,o);limpar();salvar();fecharSheet();renderTudo();toast('Backup restaurado.');},
  apagar:el=>{if(!el.dataset.ok){el.dataset.ok='1';el.textContent='Toque de novo para apagar tudo';return;}const sal=S.prefs.sal;S=normalizar(null);S.tour=true;S.prefs.sal=sal;for(const k of O){delete HR[k];try{localStorage.removeItem('jop-h-'+k);}catch(e){}}limpar();salvar();renderTudo();toast('Tudo apagado.');},
  tour:()=>abrirTour(true),'tour-prox':()=>irSlide(tourIdx+1),'tour-pular':()=>{if(tourRe&&S.tour)fecharTour();else irSlide(SLIDES.length-1);},'tour-ok':concluirTour,
+
+ escolher:el=>{const D=hojeDec();if(!D||D.tipo!=='jogo'||S.apostas.some(a=>a.decisao===D.id))return;const ag=agora(),c=J.concursosDoDia(ag,cenDados(),dadosEng()).find(x=>x.id===el.dataset.id&&x.hoje&&x.ok);
+   if(!c){toast('Este concurso não está mais aberto.');return;}const p=J.planoOpcao(c,+el.dataset.n,+el.dataset.k,S.prefs.objetivo==='principal'?'principal':'qualquer');
+   if(p.custo>((D.saldo&&D.saldo.usavel)||0)){toast('Esta opção não cabe no seu limite de hoje.');return;}
+   D.plano=p;D.escolhida=true;D.titulo='Sua escolha de hoje';D.motivo='Você escolheu esta opção entre as de hoje. As chances acima são as dela.';D.calculo=J.calculoDe(p);D.alternativas=[];
+   D.saldo.depoisDia=D.saldo.dia-p.custo;D.saldo.depoisMes=D.saldo.mes-p.custo;numerar(D);D.visto=true;salvar();renderHoje();window.scrollTo({top:0,behavior:'smooth'});toast('Escolhida: '+M[p.id].nome+', '+descPlano(p)+'.');},
+ bolao:el=>sheetBolao(el.dataset.id,+el.dataset.k,+el.dataset.b,+el.dataset.q),
+ 'calc-bolao':el=>sheetCalc(el.dataset.id,+el.dataset.k||0,+el.dataset.b||0,+el.dataset.q||0),
+ 'registrar-cota':el=>sheetCota(el.dataset.id,+el.dataset.k,+el.dataset.b,+el.dataset.q),'confirmar-cota':confirmarCota,
+ 'ir-boloes':()=>{uiLot='bol';},
  'desligar-teste':()=>{S.vicio=false;S.cenario='agora';limpar();salvar();renderTudo();},
  'atualizar-dados':async()=>{if(DADOS.carregando)return;toast('Buscando os resultados…');await DADOS.atualizar();toast(DADOS.pronto&&!DADOS.erro?'Resultados atualizados.':'Não consegui atualizar agora. Tento de novo sozinho.');}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f)f(el,e);});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='rteim'){const D=hojeDec();if(D&&D.plano)$('#rval').value=J.nf(D.plano.custo*(+t.value||1)/100,2);return;}
-  if(t.id==='emod'){preencherExterno();return;}if(t.id==='up-arq'){processarArquivo();return;}if(t.id==='up-mod'){upTemp=null;const o=$('#up-out');if(o)o.innerHTML='';const f=$('#up-arq');if(f&&f.files&&f.files[0])processarArquivo();return;}
+  if(t.id==='emod'){preencherExterno();return;}
+  if(t.id==='cb-mod'){const m=M[t.value];$('#cb-k').innerHTML=opcoesK(t.value,m.d+1);calcBolao();return;}if(t.id&&t.id.indexOf('cb-')===0){calcBolao();return;}
+  if(t.id==='ct-mod'){$('#ct-k').innerHTML=opcoesK(t.value,M[t.value].d);return;}if(t.id==='up-arq'){processarArquivo();return;}if(t.id==='up-mod'){upTemp=null;const o=$('#up-out');if(o)o.innerHTML='';const f=$('#up-arq');if(f&&f.files&&f.files[0])processarArquivo();return;}
   if(t.dataset.rec){const a=S.apostas.find(x=>x.id===t.dataset.rec);if(a){a.recebido=a.recebido||{};a.recebido[t.dataset.num]=t.checked;salvar();renderHistorico();}return;}
   const k=t.dataset.k;if(!k)return;
   if(k==='vicio'){S.vicio=t.checked;limpar();invalidarHoje();salvar();renderTudo();toast(S.vicio?'Globo viciado de teste ligado.':'Globo viciado desligado.');return;}
   if(k==='cenario'){S.cenario=t.value;salvar();renderTudo();return;}
   let v;if(t.type==='checkbox')v=t.checked;else if(t.dataset.tipo==='reais'){v=reais(t.value);if(v==null||v<0){toast('Valor inválido.');renderAjustes();return;}}else if(t.type==='range')v=+t.value;else v=t.value;
   setPref(k,v);});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='meta'){const o=$('#meta-v');if(o)o.textContent=t.value+'%';}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='meta'){const o=$('#meta-v');if(o)o.textContent=t.value+'%';}if(t.id==='cb-q'){calcBolao();return;}
   if(t.id==='res-busca'){uiRes.busca=t.value.replace(/\D/g,'');uiRes.pag=1;renderHistorico();const n=$('#res-busca');if(n){n.focus();const l=n.value.length;try{n.setSelectionRange(l,l);}catch(x){}}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sheet').hidden)fecharSheet();else if(!$('#tour').hidden&&S.tour)fecharTour();}
   if(!$('#tour').hidden&&$('#sheet').hidden&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')){if(e.key==='ArrowRight')irSlide(tourIdx+1);if(e.key==='ArrowLeft')irSlide(tourIdx-1);}
