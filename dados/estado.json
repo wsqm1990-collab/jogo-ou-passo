@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-18T23:10:28.868Z",
+ "atualizadoEm": "2026-12-19T02:44:20.078Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -85,23 +85,23 @@
   "lotofacil": {
    "ok": true,
    "ultimo": {
-    "concurso": 3857,
-    "data": "2026-12-17",
+    "concurso": 3858,
+    "data": "2026-12-18",
     "dezenas": [
-     1,
      2,
-     4,
      5,
      6,
-     8,
      9,
+     11,
      12,
-     14,
-     15,
+     13,
+     16,
      17,
      18,
-     19,
+     21,
      22,
+     23,
+     24,
      25
     ],
     "fontes": [
@@ -110,63 +110,63 @@
     ],
     "conferido": true,
     "ordem": [
-     4,
-     5,
-     22,
-     6,
      9,
-     1,
-     18,
-     15,
      12,
-     14,
-     25,
+     21,
+     22,
+     5,
+     18,
+     24,
+     13,
+     16,
+     11,
      2,
+     25,
      17,
-     8,
-     19
+     6,
+     23
     ],
     "acumulou": false,
     "premiacao": [
      [
       15,
-      3,
-      46936609
+      2,
+      82617856
      ],
      [
       14,
-      323,
-      130582
+      212,
+      233464
      ],
      [
       13,
-      9342,
+      7174,
       3500
      ],
      [
       12,
-      98550,
+      88689,
       1400
      ],
      [
       11,
-      480405,
+      512338,
       700
      ]
     ]
    },
    "proximo": {
-    "concurso": 3858,
-    "data": "2026-12-18",
+    "concurso": 3859,
+    "data": "2026-12-19",
     "estimativa": 2000000,
     "fonte": "api"
    },
    "historico": {
     "de": 1,
-    "ate": 3857,
-    "total": 3857,
+    "ate": 3858,
+    "total": 3858,
     "conferidos": 3849,
-    "umaFonte": 8,
+    "umaFonte": 9,
     "divergentes": 0
    },
    "conflitos": [],
@@ -175,14 +175,14 @@
   "quina": {
    "ok": true,
    "ultimo": {
-    "concurso": 7189,
-    "data": "2026-12-17",
+    "concurso": 7190,
+    "data": "2026-12-18",
     "dezenas": [
-     21,
-     33,
+     24,
      38,
-     64,
-     75
+     60,
+     65,
+     67
     ],
     "fontes": [
      "valorfinal",
@@ -190,48 +190,48 @@
     ],
     "conferido": true,
     "ordem": [
-     21,
-     33,
-     75,
+     60,
+     24,
+     65,
      38,
-     64
+     67
     ],
-    "acumulou": false,
+    "acumulou": true,
     "premiacao": [
      [
       5,
-      1,
-      1902132549
+      0,
+      0
      ],
      [
       4,
-      112,
-      571750
+      21,
+      1178201
      ],
      [
       3,
-      5695,
-      10708
+      1621,
+      14536
      ],
      [
       2,
-      133543,
-      456
+      42404,
+      555
      ]
     ]
    },
    "proximo": {
-    "concurso": 7190,
-    "data": "2026-12-18",
-    "estimativa": 600000,
+    "concurso": 7191,
+    "data": "2026-12-19",
+    "estimativa": 1200000,
     "fonte": "api"
    },
    "historico": {
     "de": 1,
-    "ate": 7189,
-    "total": 7189,
+    "ate": 7190,
+    "total": 7190,
     "conferidos": 7181,
-    "umaFonte": 8,
+    "umaFonte": 9,
     "divergentes": 0
    },
    "conflitos": [],
