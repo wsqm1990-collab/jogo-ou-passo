@@ -1,5 +1,5 @@
 {
- "inicio": "2026-12-20T18:17:01.953Z",
+ "inicio": "2026-12-20T21:58:15.750Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -7,19 +7,19 @@
     "megasena": {
      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
      "http": 403,
-     "ms": 913,
+     "ms": 672,
      "erro": null
     },
     "lotofacil": {
      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil",
      "http": 403,
-     "ms": 749,
+     "ms": 263,
      "erro": null
     },
     "quina": {
      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/quina",
      "http": 403,
-     "ms": 254,
+     "ms": 267,
      "erro": null
     }
    }
@@ -36,13 +36,13 @@
     "lotofacil": {
      "url": "https://loteriascaixa-api.herokuapp.com/api/lotofacil/latest",
      "http": 200,
-     "ms": 31,
+     "ms": 29,
      "erro": null
     },
     "quina": {
      "url": "https://loteriascaixa-api.herokuapp.com/api/quina/latest",
      "http": 200,
-     "ms": 28,
+     "ms": 26,
      "erro": null
     }
    }
@@ -53,19 +53,19 @@
     "megasena": {
      "url": "https://valorfinal.com.br/data/megasena-historico.json",
      "http": 200,
-     "ms": 215,
+     "ms": 263,
      "erro": null
     },
     "lotofacil": {
      "url": "https://valorfinal.com.br/data/lotofacil-historico.json",
      "http": 200,
-     "ms": 157,
+     "ms": 117,
      "erro": null
     },
     "quina": {
      "url": "https://valorfinal.com.br/data/quina-historico.json",
      "http": 200,
-     "ms": 162,
+     "ms": 94,
      "erro": null
     }
    }
@@ -76,7 +76,7 @@
     "megasena": {
      "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/mega-sena.json",
      "http": 200,
-     "ms": 76,
+     "ms": 127,
      "erro": null
     },
     "lotofacil": {
@@ -88,11 +88,11 @@
     "quina": {
      "url": "https://raw.githubusercontent.com/eitchtee/loterias.json/main/data/quina.json",
      "http": 200,
-     "ms": 72,
+     "ms": 139,
      "erro": null
     }
    }
   }
  },
- "fim": "2026-12-20T18:17:17.198Z"
+ "fim": "2026-12-20T21:58:30.889Z"
 }
