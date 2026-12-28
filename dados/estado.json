@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-28T03:27:55.670Z",
+ "atualizadoEm": "2026-12-28T12:34:08.888Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -107,9 +107,10 @@
      23
     ],
     "fontes": [
-     "valorfinal"
+     "valorfinal",
+     "eitchtee"
     ],
-    "conferido": false,
+    "conferido": true,
     "ordem": null,
     "acumulou": null,
     "premiacao": null
@@ -124,8 +125,8 @@
     "de": 1,
     "ate": 3864,
     "total": 3864,
-    "conferidos": 3863,
-    "umaFonte": 1,
+    "conferidos": 3864,
+    "umaFonte": 0,
     "divergentes": 0
    },
    "conflitos": [],
@@ -147,9 +148,10 @@
      75
     ],
     "fontes": [
-     "valorfinal"
+     "valorfinal",
+     "eitchtee"
     ],
-    "conferido": false,
+    "conferido": true,
     "ordem": null,
     "acumulou": null,
     "premiacao": null
@@ -164,8 +166,8 @@
     "de": 1,
     "ate": 7196,
     "total": 7196,
-    "conferidos": 7195,
-    "umaFonte": 1,
+    "conferidos": 7196,
+    "umaFonte": 0,
     "divergentes": 0
    },
    "conflitos": [],
