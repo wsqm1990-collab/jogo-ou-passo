@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-30T06:02:25.368Z",
+ "atualizadoEm": "2026-12-30T09:58:38.712Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -107,6 +107,7 @@
     ],
     "fontes": [
      "valorfinal",
+     "eitchtee",
      "api"
     ],
     "conferido": true,
@@ -187,6 +188,7 @@
     ],
     "fontes": [
      "valorfinal",
+     "eitchtee",
      "api"
     ],
     "conferido": true,
