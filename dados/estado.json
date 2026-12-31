@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-12-31T15:48:11.893Z",
+ "atualizadoEm": "2026-12-31T21:36:05.699Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -8,8 +8,7 @@
   },
   "api": {
    "nome": "API Loterias CAIXA (loteriascaixa-api)",
-   "ok": true,
-   "parada": true
+   "ok": true
   },
   "valorfinal": {
    "nome": "ValorFinal (CC BY 4.0)",
@@ -108,18 +107,61 @@
     ],
     "fontes": [
      "valorfinal",
-     "eitchtee"
+     "eitchtee",
+     "api"
     ],
     "conferido": true,
-    "ordem": null,
-    "acumulou": null,
-    "premiacao": null
+    "ordem": [
+     15,
+     2,
+     7,
+     3,
+     8,
+     25,
+     9,
+     13,
+     18,
+     22,
+     1,
+     21,
+     12,
+     11,
+     24
+    ],
+    "acumulou": false,
+    "premiacao": [
+     [
+      15,
+      2,
+      77798996
+     ],
+     [
+      14,
+      280,
+      166456
+     ],
+     [
+      13,
+      9500,
+      3500
+     ],
+     [
+      12,
+      111780,
+      1400
+     ],
+     [
+      11,
+      625538,
+      700
+     ]
+    ]
    },
    "proximo": {
     "concurso": 3868,
-    "data": "2027-01-03",
-    "estimativa": null,
-    "fonte": "calendario"
+    "data": "2027-01-04",
+    "estimativa": 2000000,
+    "fonte": "api"
    },
    "historico": {
     "de": 1,
@@ -130,10 +172,7 @@
     "divergentes": 0
    },
    "conflitos": [],
-   "alertas": [
-    "API aberta sem o concurso 3867 (HTTP 404)",
-    "API aberta parada no concurso 3866"
-   ]
+   "alertas": []
   },
   "quina": {
    "ok": true,
@@ -149,18 +188,46 @@
     ],
     "fontes": [
      "valorfinal",
-     "eitchtee"
+     "eitchtee",
+     "api"
     ],
     "conferido": true,
-    "ordem": null,
-    "acumulou": null,
-    "premiacao": null
+    "ordem": [
+     41,
+     10,
+     68,
+     58,
+     67
+    ],
+    "acumulou": true,
+    "premiacao": [
+     [
+      5,
+      0,
+      0
+     ],
+     [
+      4,
+      45,
+      1147058
+     ],
+     [
+      3,
+      3521,
+      13961
+     ],
+     [
+      2,
+      89327,
+      550
+     ]
+    ]
    },
    "proximo": {
     "concurso": 7200,
-    "data": "2027-01-03",
-    "estimativa": null,
-    "fonte": "calendario"
+    "data": "2027-01-04",
+    "estimativa": 11100000,
+    "fonte": "api"
    },
    "historico": {
     "de": 1,
@@ -171,10 +238,7 @@
     "divergentes": 0
    },
    "conflitos": [],
-   "alertas": [
-    "API aberta sem o concurso 7199 (HTTP 404)",
-    "API aberta parada no concurso 7198"
-   ]
+   "alertas": []
   }
  },
  "calendario": {
