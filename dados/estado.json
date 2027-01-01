@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2027-01-01T10:20:07.197Z",
+ "atualizadoEm": "2027-01-01T18:35:32.719Z",
  "fontes": {
   "caixa": {
    "nome": "CAIXA (oficial)",
@@ -23,60 +23,59 @@
   "megasena": {
    "ok": true,
    "ultimo": {
-    "concurso": 3099,
-    "data": "2026-12-15",
+    "concurso": 3100,
+    "data": "2027-01-01",
     "dezenas": [
-     28,
-     30,
-     33,
-     43,
-     51,
-     57
+     5,
+     15,
+     35,
+     49,
+     54,
+     59
     ],
     "fontes": [
      "valorfinal",
-     "eitchtee",
      "api"
     ],
     "conferido": true,
     "ordem": [
-     28,
-     33,
-     43,
-     57,
-     51,
-     30
+     49,
+     35,
+     54,
+     59,
+     15,
+     5
     ],
     "acumulou": false,
     "premiacao": [
      [
       6,
-      1,
-      1531703635
+      7,
+      12929965100
      ],
      [
       5,
-      18,
-      5823121
+      1927,
+      2035890
      ],
      [
       4,
-      1883,
-      79520
+      137101,
+      40878
      ]
     ]
    },
    "proximo": {
-    "concurso": 3100,
-    "data": "2027-01-01",
-    "estimativa": 1000000000,
+    "concurso": 3101,
+    "data": "2027-01-05",
+    "estimativa": 3500000,
     "fonte": "api"
    },
    "historico": {
     "de": 1,
-    "ate": 3099,
-    "total": 3099,
-    "conferidos": 3099,
+    "ate": 3100,
+    "total": 3100,
+    "conferidos": 3100,
     "umaFonte": 0,
     "divergentes": 0
    },
